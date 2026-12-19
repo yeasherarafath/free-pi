@@ -10,7 +10,7 @@ interface GitApi {
 }
 
 export class ChatViewProvider implements vscode.WebviewViewProvider, vscode.Disposable {
-  static readonly viewId = "freepi-chat.chatView";
+  static readonly viewId = "free-pi.chatView";
 
   private view?: vscode.WebviewView;
   private readonly subscriptions: vscode.Disposable[];

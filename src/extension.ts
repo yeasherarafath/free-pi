@@ -17,7 +17,7 @@ export function activate(context: vscode.ExtensionContext): FreePiApi {
   const view = new ChatViewProvider(context.extensionUri, controller);
 
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
-  status.command = "freepi-chat.menu";
+  status.command = "free-pi.menu";
   const updateStatus = () => {
     const { cli, signedIn } = controller.state();
     if (cli.state === "ok" && signedIn) {
@@ -52,22 +52,22 @@ export function activate(context: vscode.ExtensionContext): FreePiApi {
     vscode.window.registerWebviewViewProvider(ChatViewProvider.viewId, view, {
       webviewOptions: { retainContextWhenHidden: true },
     }),
-    command("freepi-chat.focus", () => vscode.commands.executeCommand(`${ChatViewProvider.viewId}.focus`)),
-    command("freepi-chat.showLog", () => log.show()),
-    command("freepi-chat.checkCli", async () => controller.reportCliStatus(await controller.checkCli())),
-    command("freepi-chat.menu", () => controller.menu()),
-    command("freepi-chat.newChat", () => controller.newChat()),
-    command("freepi-chat.continueLast", () => controller.continueLast()),
-    command("freepi-chat.resumeSession", () => controller.pickSession()),
-    command("freepi-chat.refreshSessions", () => controller.refreshSessions()),
-    command("freepi-chat.slashCommand", () => controller.slash()),
-    command("freepi-chat.importSession", () => controller.importSession()),
-    command("freepi-chat.redeem", () => controller.redeem()),
-    command("freepi-chat.signIn", () => controller.signIn()),
-    command("freepi-chat.signOut", () => controller.signOut()),
-    command("freepi-chat.manageMcp", () => manageMcp(controller)),
-    command("freepi-chat.generateCommitMessage", (scm?: { rootUri?: vscode.Uri }) => generateCommitMessage(controller, scm)),
-    command("freepi-chat.testBridge", () => testBridge(controller, context.extensionUri)),
+    command("free-pi.focus", () => vscode.commands.executeCommand(`${ChatViewProvider.viewId}.focus`)),
+    command("free-pi.showLog", () => log.show()),
+    command("free-pi.checkCli", async () => controller.reportCliStatus(await controller.checkCli())),
+    command("free-pi.menu", () => controller.menu()),
+    command("free-pi.newChat", () => controller.newChat()),
+    command("free-pi.continueLast", () => controller.continueLast()),
+    command("free-pi.resumeSession", () => controller.pickSession()),
+    command("free-pi.refreshSessions", () => controller.refreshSessions()),
+    command("free-pi.slashCommand", () => controller.slash()),
+    command("free-pi.importSession", () => controller.importSession()),
+    command("free-pi.redeem", () => controller.redeem()),
+    command("free-pi.signIn", () => controller.signIn()),
+    command("free-pi.signOut", () => controller.signOut()),
+    command("free-pi.manageMcp", () => manageMcp(controller)),
+    command("free-pi.generateCommitMessage", (scm?: { rootUri?: vscode.Uri }) => generateCommitMessage(controller, scm)),
+    command("free-pi.testBridge", () => testBridge(controller, context.extensionUri)),
     ...registerMentions(controller),
   );
 

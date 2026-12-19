@@ -38,7 +38,7 @@ export async function run(): Promise<void> {
   };
   const prompts = process.env.FREEPI_IT_PROMPTS !== "0";
 
-  const ext = vscode.extensions.getExtension<FreePiApi>("YasirArafat.free-pi-chat");
+  const ext = vscode.extensions.getExtension<FreePiApi>("YasirArafat.free-pi");
   assert.ok(ext, "extension not found");
   const api = await ext.activate();
   const c = api.controller;
@@ -46,7 +46,7 @@ export async function run(): Promise<void> {
   const cwd = normalizeCwd(folder);
   const posts: ToWebview[] = [];
   c.chat.onDidPost((m) => posts.push(m));
-  const config = vscode.workspace.getConfiguration("freepi-chat");
+  const config = vscode.workspace.getConfiguration("free-pi");
   const lastInfo = () => [...posts].reverse().find((p) => p.type === "chat:info") as Extract<ToWebview, { type: "chat:info" }> | undefined;
   const eventsSince = (n: number) => posts.slice(n).filter((p) => p.type === "chat:event").map((p) => (p as any).event);
   const settledSince = (n: number) => eventsSince(n).some((e) => e.type === "agent_settled");
@@ -80,8 +80,8 @@ export async function run(): Promise<void> {
   });
 
   await test("sidebar view and status bar commands run", async () => {
-    await vscode.commands.executeCommand("freepi-chat.focus");
-    await vscode.commands.executeCommand("freepi-chat.refreshSessions");
+    await vscode.commands.executeCommand("free-pi.focus");
+    await vscode.commands.executeCommand("free-pi.refreshSessions");
   });
 
   // ---------- sessions ----------
@@ -129,7 +129,7 @@ export async function run(): Promise<void> {
     const entry = await c.newChat(cwd);
     assert.ok(entry);
     await entry.ready;
-    await vscode.commands.executeCommand("freepi-chat.addToChat", vscode.Uri.file(path.join(folder, "hello.txt")));
+    await vscode.commands.executeCommand("free-pi.addToChat", vscode.Uri.file(path.join(folder, "hello.txt")));
     await c.sendToChat("/usage", { execute: true, cwd });
     assert.strictEqual(entry.terminal.exitStatus, undefined);
     entry.terminal.dispose();
@@ -160,8 +160,8 @@ export async function run(): Promise<void> {
   await test("native: mention and Fix with Free Pi insert into the chat input", async () => {
     const n = posts.length;
     const file = vscode.Uri.file(path.join(folder, "hello.txt"));
-    await vscode.commands.executeCommand("freepi-chat.addToChat", file);
-    await vscode.commands.executeCommand("freepi-chat.fixDiagnostic", file, 0, "Something is wrong");
+    await vscode.commands.executeCommand("free-pi.addToChat", file);
+    await vscode.commands.executeCommand("free-pi.fixDiagnostic", file, 0, "Something is wrong");
     const inserts = posts.slice(n).filter((p) => p.type === "chat:insert").map((p) => (p as any).text);
     assert.ok(inserts.includes("@hello.txt "), JSON.stringify(inserts));
     assert.ok(inserts.some((t) => t.startsWith("Fix this problem at @hello.txt:1: Something is wrong")), JSON.stringify(inserts));
@@ -261,7 +261,7 @@ export async function run(): Promise<void> {
   });
 
   await test("experimental bridge check command", async () => {
-    await vscode.commands.executeCommand("freepi-chat.testBridge");
+    await vscode.commands.executeCommand("free-pi.testBridge");
   });
 
   // ---------- cleanup ----------

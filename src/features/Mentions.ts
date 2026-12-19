@@ -47,7 +47,7 @@ export function registerMentions(controller: FreePiController): vscode.Disposabl
         const action = new vscode.CodeAction(`Fix with Free Pi: ${d.message.split("\n")[0].slice(0, 60)}`, vscode.CodeActionKind.QuickFix);
         action.diagnostics = [d];
         action.command = {
-          command: "freepi-chat.fixDiagnostic",
+          command: "free-pi.fixDiagnostic",
           title: "Fix with Free Pi",
           arguments: [document.uri, d.range.start.line, d.message],
         };
@@ -57,9 +57,9 @@ export function registerMentions(controller: FreePiController): vscode.Disposabl
   };
 
   return [
-    vscode.commands.registerCommand("freepi-chat.addToChat", addFiles),
-    vscode.commands.registerCommand("freepi-chat.addSelectionToChat", addSelection),
-    vscode.commands.registerCommand("freepi-chat.fixDiagnostic", fixDiagnostic),
+    vscode.commands.registerCommand("free-pi.addToChat", addFiles),
+    vscode.commands.registerCommand("free-pi.addSelectionToChat", addSelection),
+    vscode.commands.registerCommand("free-pi.fixDiagnostic", fixDiagnostic),
     vscode.languages.registerCodeActionsProvider({ scheme: "file" }, codeActions, {
       providedCodeActionKinds: [vscode.CodeActionKind.QuickFix],
     }),

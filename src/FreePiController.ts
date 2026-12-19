@@ -12,7 +12,7 @@ import { buildLaunchArgs, ImportSource, isValidRedeemCode, LaunchKind } from "./
 import { ChatTerminal, TerminalManager, TerminalSettings } from "./terminal/TerminalManager";
 
 const INSTALL_COMMAND = "npm install -g free-pi-cli@latest";
-const FOLDER_KEY = "freepi-chat.folder";
+const FOLDER_KEY = "free-pi.folder";
 
 export class FreePiController implements vscode.Disposable {
   private readonly locator: FreePiLocator;
@@ -66,8 +66,8 @@ export class FreePiController implements vscode.Disposable {
       this.terminals.onDidChange(() => this.changed.fire()),
       vscode.workspace.onDidChangeWorkspaceFolders(() => this.scheduleRefresh()),
       vscode.workspace.onDidChangeConfiguration((e) => {
-        if (e.affectsConfiguration("freepi-chat.cliPath")) void this.checkCli();
-        if (e.affectsConfiguration("freepi-chat.backend")) {
+        if (e.affectsConfiguration("free-pi.cliPath")) void this.checkCli();
+        if (e.affectsConfiguration("free-pi.backend")) {
           if (this.backend() === "terminal") void this.chat.stop();
           this.changed.fire();
         }
@@ -78,7 +78,7 @@ export class FreePiController implements vscode.Disposable {
   // ---------- state ----------
 
   private config() {
-    return vscode.workspace.getConfiguration("freepi-chat");
+    return vscode.workspace.getConfiguration("free-pi");
   }
 
   private terminalSettings(): TerminalSettings {
@@ -320,7 +320,7 @@ export class FreePiController implements vscode.Disposable {
   }
 
   private async focusView(): Promise<void> {
-    await vscode.commands.executeCommand("freepi-chat.chatView.focus");
+    await vscode.commands.executeCommand("free-pi.chatView.focus");
   }
 
   async newChat(cwd?: string): Promise<ChatTerminal | undefined> {
@@ -479,7 +479,7 @@ export class FreePiController implements vscode.Disposable {
       { label: "$(person-add) Invite Friends", run: () => this.slash("invite") },
       { label: "", kind: vscode.QuickPickItemKind.Separator },
       { label: "$(cloud-download) Import Session…", run: () => this.importSession() },
-      { label: "$(plug) Manage MCP Servers…", run: () => vscode.commands.executeCommand("freepi-chat.manageMcp") },
+      { label: "$(plug) Manage MCP Servers…", run: () => vscode.commands.executeCommand("free-pi.manageMcp") },
       { label: "$(check) Check CLI Installation", run: () => this.checkCli().then((s) => this.reportCliStatus(s)) },
       { label: "$(output) Show Log", run: () => this.log.show() },
       this.signedIn

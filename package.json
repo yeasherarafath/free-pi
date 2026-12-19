@@ -1,5 +1,5 @@
 {
-  "name": "free-pi-chat",
+  "name": "free-pi",
   "displayName": "Free Pi AI Chat (Unofficial)",
   "description": "Free Pi AI chat in VS Code: the free AI coding agent (free-pi-cli, freepi.ai) in a sidebar chat or terminal tab. Free models like DeepSeek, Qwen, Kimi and GLM, sessions, @file mentions, MCP servers and AI commit messages. Unofficial.",
   "version": "0.5.2",
@@ -76,12 +76,12 @@
     "configuration": {
       "title": "Free Pi Chat",
       "properties": {
-        "freepi-chat.cliPath": {
+        "free-pi.cliPath": {
           "type": "string",
           "default": "",
           "description": "Path to the free-pi-cli executable (or its dist/index.js). Leave empty to auto-detect."
         },
-        "freepi-chat.backend": {
+        "free-pi.backend": {
           "type": "string",
           "enum": [
             "terminal",
@@ -94,7 +94,7 @@
           "default": "terminal",
           "description": "How Free Pi chats are shown."
         },
-        "freepi-chat.terminalLocation": {
+        "free-pi.terminalLocation": {
           "type": "string",
           "enum": [
             "editor",
@@ -107,17 +107,17 @@
           "default": "editor",
           "description": "Where Free Pi chat terminals open."
         },
-        "freepi-chat.defaultModel": {
+        "free-pi.defaultModel": {
           "type": "string",
           "default": "",
           "description": "Model id passed as --model when starting a new chat (an id from /model). Free Pi also keeps it as your default. Empty = no --model flag."
         },
-        "freepi-chat.deviceLogin": {
+        "free-pi.deviceLogin": {
           "type": "boolean",
           "default": false,
           "description": "Sign in with a GitHub device code instead of the browser page. Always on in remote windows (SSH, WSL, containers)."
         },
-        "freepi-chat.startupDelayMs": {
+        "free-pi.startupDelayMs": {
           "type": "number",
           "default": 5000,
           "minimum": 0,
@@ -128,121 +128,121 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "freepi-chat",
+          "id": "free-pi",
           "title": "Free Pi",
           "icon": "media/activity.svg"
         }
       ]
     },
     "views": {
-      "freepi-chat": [
+      "free-pi": [
         {
           "type": "webview",
-          "id": "freepi-chat.chatView",
+          "id": "free-pi.chatView",
           "name": "Chat"
         }
       ]
     },
     "commands": [
       {
-        "command": "freepi-chat.focus",
+        "command": "free-pi.focus",
         "title": "Focus Sidebar",
         "category": "Free Pi"
       },
       {
-        "command": "freepi-chat.menu",
+        "command": "free-pi.menu",
         "title": "Show Menu",
         "category": "Free Pi",
         "icon": "$(ellipsis)"
       },
       {
-        "command": "freepi-chat.newChat",
+        "command": "free-pi.newChat",
         "title": "New Chat",
         "category": "Free Pi",
         "icon": "$(add)"
       },
       {
-        "command": "freepi-chat.continueLast",
+        "command": "free-pi.continueLast",
         "title": "Continue Last Session",
         "category": "Free Pi",
         "icon": "$(history)"
       },
       {
-        "command": "freepi-chat.resumeSession",
+        "command": "free-pi.resumeSession",
         "title": "Resume Session…",
         "category": "Free Pi",
         "icon": "$(list-unordered)"
       },
       {
-        "command": "freepi-chat.refreshSessions",
+        "command": "free-pi.refreshSessions",
         "title": "Refresh Sessions",
         "category": "Free Pi",
         "icon": "$(refresh)"
       },
       {
-        "command": "freepi-chat.slashCommand",
+        "command": "free-pi.slashCommand",
         "title": "Run Slash Command…",
         "category": "Free Pi",
         "icon": "$(terminal)"
       },
       {
-        "command": "freepi-chat.addToChat",
+        "command": "free-pi.addToChat",
         "title": "Add File to Chat",
         "category": "Free Pi"
       },
       {
-        "command": "freepi-chat.addSelectionToChat",
+        "command": "free-pi.addSelectionToChat",
         "title": "Add Selection to Chat",
         "category": "Free Pi"
       },
       {
-        "command": "freepi-chat.fixDiagnostic",
+        "command": "free-pi.fixDiagnostic",
         "title": "Fix with Free Pi",
         "category": "Free Pi"
       },
       {
-        "command": "freepi-chat.importSession",
+        "command": "free-pi.importSession",
         "title": "Import Claude Code / Codex / OpenCode Session…",
         "category": "Free Pi"
       },
       {
-        "command": "freepi-chat.manageMcp",
+        "command": "free-pi.manageMcp",
         "title": "Manage MCP Servers…",
         "category": "Free Pi"
       },
       {
-        "command": "freepi-chat.redeem",
+        "command": "free-pi.redeem",
         "title": "Redeem Credit Code…",
         "category": "Free Pi"
       },
       {
-        "command": "freepi-chat.signIn",
+        "command": "free-pi.signIn",
         "title": "Sign In",
         "category": "Free Pi"
       },
       {
-        "command": "freepi-chat.signOut",
+        "command": "free-pi.signOut",
         "title": "Sign Out…",
         "category": "Free Pi"
       },
       {
-        "command": "freepi-chat.generateCommitMessage",
+        "command": "free-pi.generateCommitMessage",
         "title": "Generate Commit Message",
         "category": "Free Pi",
         "icon": "media/activity.svg"
       },
       {
-        "command": "freepi-chat.checkCli",
+        "command": "free-pi.checkCli",
         "title": "Check CLI Installation",
         "category": "Free Pi"
       },
       {
-        "command": "freepi-chat.showLog",
+        "command": "free-pi.showLog",
         "title": "Show Log",
         "category": "Free Pi"
       },
       {
-        "command": "freepi-chat.testBridge",
+        "command": "free-pi.testBridge",
         "title": "Test Experimental RPC Bridge",
         "category": "Free Pi"
       }
@@ -250,61 +250,61 @@
     "menus": {
       "commandPalette": [
         {
-          "command": "freepi-chat.fixDiagnostic",
+          "command": "free-pi.fixDiagnostic",
           "when": "false"
         }
       ],
       "view/title": [
         {
-          "command": "freepi-chat.newChat",
-          "when": "view == freepi-chat.chatView",
+          "command": "free-pi.newChat",
+          "when": "view == free-pi.chatView",
           "group": "navigation@1"
         },
         {
-          "command": "freepi-chat.slashCommand",
-          "when": "view == freepi-chat.chatView",
+          "command": "free-pi.slashCommand",
+          "when": "view == free-pi.chatView",
           "group": "navigation@2"
         },
         {
-          "command": "freepi-chat.refreshSessions",
-          "when": "view == freepi-chat.chatView",
+          "command": "free-pi.refreshSessions",
+          "when": "view == free-pi.chatView",
           "group": "navigation@3"
         },
         {
-          "command": "freepi-chat.menu",
-          "when": "view == freepi-chat.chatView",
+          "command": "free-pi.menu",
+          "when": "view == free-pi.chatView",
           "group": "navigation@4"
         }
       ],
       "scm/title": [
         {
-          "command": "freepi-chat.generateCommitMessage",
+          "command": "free-pi.generateCommitMessage",
           "when": "scmProvider == git",
           "group": "navigation"
         }
       ],
       "explorer/context": [
         {
-          "command": "freepi-chat.addToChat",
+          "command": "free-pi.addToChat",
           "when": "!explorerResourceIsFolder",
           "group": "freepi@1"
         }
       ],
       "editor/title/context": [
         {
-          "command": "freepi-chat.addToChat",
+          "command": "free-pi.addToChat",
           "when": "resourceScheme == file",
           "group": "freepi@1"
         }
       ],
       "editor/context": [
         {
-          "command": "freepi-chat.addSelectionToChat",
+          "command": "free-pi.addSelectionToChat",
           "when": "editorHasSelection && resourceScheme == file",
           "group": "freepi@1"
         },
         {
-          "command": "freepi-chat.addToChat",
+          "command": "free-pi.addToChat",
           "when": "resourceScheme == file",
           "group": "freepi@2"
         }
@@ -312,7 +312,7 @@
     },
     "keybindings": [
       {
-        "command": "freepi-chat.addSelectionToChat",
+        "command": "free-pi.addSelectionToChat",
         "key": "ctrl+alt+k",
         "mac": "cmd+alt+k",
         "when": "editorTextFocus && editorHasSelection"

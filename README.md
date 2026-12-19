@@ -26,7 +26,7 @@ Screenshots use sample data; the ad line shows where Free Pi's own ads appear.
 - **MCP servers** — list, add (command or URL, global or per project), sign in, sign out, remove.
 - **Account** — sign in (browser or GitHub device code; device code is automatic in remote windows), sign out, redeem credit codes, usage, buy credits, invite.
 - **Commit message** — Source Control button that asks Free Pi for a Conventional Commits message for your staged changes.
-- **Native chat (experimental)** — chat with Free Pi directly in the sidebar: streaming answers, thinking, tool cards with diffs, model and thinking-level pickers, `/` and `@` autocomplete, pasted images, Free Pi's credit status and ad widgets, credit confirmations and Free Pi's questions as buttons (pick an option or type your own answer), "Use as commit message". Turn it on with the checkbox in the sidebar or `freepi-chat.backend: "native"`.
+- **Native chat (experimental)** — chat with Free Pi directly in the sidebar: streaming answers, thinking, tool cards with diffs, model and thinking-level pickers, `/` and `@` autocomplete, pasted images, Free Pi's credit status and ad widgets, credit confirmations and Free Pi's questions as buttons (pick an option or type your own answer), "Use as commit message". Turn it on with the checkbox in the sidebar or `free-pi.backend: "native"`.
 - **CLI check** — detects `free-pi-cli`, requires 0.6.41 or newer, and offers to install or update it.
 
 ## Requirements
@@ -40,12 +40,12 @@ The first run shows Free Pi's terms, a short guest trial and sign-in in the term
 
 | Setting | Description |
 |---|---|
-| `freepi-chat.cliPath` | Path to `free-pi-cli` (or its `dist/index.js`). Empty = auto-detect. |
-| `freepi-chat.backend` | `terminal` (default) or `native` (experimental sidebar chat). |
-| `freepi-chat.terminalLocation` | `editor` (default) or `panel`. |
-| `freepi-chat.defaultModel` | Model id passed as `--model` for new chats. |
-| `freepi-chat.deviceLogin` | Sign in with a GitHub device code instead of the browser. |
-| `freepi-chat.startupDelayMs` | Wait after starting Free Pi before typing a mention or prompt into it (default 5000). |
+| `free-pi.cliPath` | Path to `free-pi-cli` (or its `dist/index.js`). Empty = auto-detect. |
+| `free-pi.backend` | `terminal` (default) or `native` (experimental sidebar chat). |
+| `free-pi.terminalLocation` | `editor` (default) or `panel`. |
+| `free-pi.defaultModel` | Model id passed as `--model` for new chats. |
+| `free-pi.deviceLogin` | Sign in with a GitHub device code instead of the browser. |
+| `free-pi.startupDelayMs` | Wait after starting Free Pi before typing a mention or prompt into it (default 5000). |
 
 ## How it works
 
@@ -68,7 +68,7 @@ Run **Free Pi: Test Experimental RPC Bridge** to check it on your machine (no pr
 
 ### Native chat
 
-With `freepi-chat.backend` set to `native`, New chat, Continue and clicking a session open the chat in the sidebar instead of a terminal. One Free Pi process serves the current folder and switches sessions in place. Sign in once in the terminal first (Free Pi's consent and sign-in need a terminal). `/login`, `/logout`, `/import`, `/tree`, `/fork` and a few other terminal-only commands offer to reopen the session in the terminal; the "open in terminal" button does the same at any time.
+With `free-pi.backend` set to `native`, New chat, Continue and clicking a session open the chat in the sidebar instead of a terminal. One Free Pi process serves the current folder and switches sessions in place. Sign in once in the terminal first (Free Pi's consent and sign-in need a terminal). `/login`, `/logout`, `/import`, `/tree`, `/fork` and a few other terminal-only commands offer to reopen the session in the terminal; the "open in terminal" button does the same at any time.
 
 ## Development
 

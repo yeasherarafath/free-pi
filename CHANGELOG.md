@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.3
+
+- Renamed to `free-pi` (extension id `YasirArafat.free-pi`). Commands, the activity-bar view and settings use the `free-pi.*` prefix now, so move any `freepi-chat.*` settings (e.g. `freepi-chat.backend` → `free-pi.backend`) over.
+
 ## 0.5.2
 
 - Integration test suite that runs the extension inside a real VS Code (`npm run test:integration`): commands, CLI detection, sessions, terminal chat, mentions, MCP, and the native chat end to end with real Free Pi prompts (streaming, /name, tool calls, a question answered with a typed answer, fork, hand-off to the terminal) plus the bridge check. 18/18 pass on free-pi-cli 0.6.41.

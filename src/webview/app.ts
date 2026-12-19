@@ -104,7 +104,7 @@ function cliCard(status: CliStatus): HTMLElement | undefined {
     ),
   );
   card.append(head);
-  if (status.state === "missing") card.append(el("div", "text-body-sm text-on-surface-variant", "Free Pi Chat runs the Free Pi CLI on your machine. Install it with npm (Node 22.15+), or set freepi-chat.cliPath."));
+  if (status.state === "missing") card.append(el("div", "text-body-sm text-on-surface-variant", "Free Pi Chat runs the Free Pi CLI on your machine. Install it with npm (Node 22.15+), or set free-pi.cliPath."));
   if (status.state === "outdated") card.append(el("div", "text-body-sm text-on-surface-variant", `Version ${status.min} or newer is required.`));
   if (status.state === "error") {
     card.append(

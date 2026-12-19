@@ -111,7 +111,7 @@ webview  ⇄ postMessage ⇄  ChatViewProvider  ⇄  RpcBackend  ⇄ stdin/stdou
 
 ### Phase 0 — Scaffold (0.5 day)
 - Copy opencode-chat tooling: `esbuild.js`, `tsconfig*.json`, `tailwind.config.js`, `postcss.config.js`, `release.js`, `.vscodeignore`, `.github/` workflows, test setup.
-- New identity: name `free-pi-chat`, publisher `YasirArafat` (avoid implying it is official Free Pi), activity bar icon, settings prefix `freepi-chat.*`.
+- New identity: name `free-pi`, publisher `YasirArafat` (avoid implying it is official Free Pi), activity bar icon, settings prefix `free-pi.*`.
 - Settings: `cliPath`, `launchLocation` (`editor` | `panel` | `sidebar-webview`), `defaultModel` (passes `--model` on ≥0.6.41), `autoContinue`, `disableAutoUpdate` (sets `FREEPI_NO_AUTO_UPDATE`), `deviceLogin`, `backend` (`terminal` | `rpc` | `rpc-experimental-bridge`), `enableJsonLogs`.
 
 ### Phase 1 — Terminal host MVP, full parity (3–4 days)
@@ -134,7 +134,7 @@ Exit criteria: every CLI feature usable from VS Code, ads visible, no orphan pro
 - Wrap `ctx.ui.setWidget` so ad component factories are serialized into RPC records (`{method:"setWidget", widgetKey, ad:{creative, click_url, click_token}}`) and still display.
 - Pin to tested free-pi versions (start: 0.6.41); force `FREEPI_NO_AUTO_UPDATE=1` for the bridge process; refuse unknown versions and fall back to the terminal backend.
 - Consent, sign-in and project trust still happen once in the terminal backend; the bridge refuses to start until `credentials.json` and a trust decision exist.
-- Setting `freepi-chat.backend = "rpc-experimental-bridge"`, off by default, labeled unofficial/experimental.
+- Setting `free-pi.backend = "rpc-experimental-bridge"`, off by default, labeled unofficial/experimental.
 
 ### Phase 2 — Native chat UI over RPC (6–9 days)
 1. **RpcTransport**: spawn with `shell:false` on the bridge entry (`node --import <bridge>/loader.mjs <prefix>/free-pi-cli/dist/index.js`), strict LF framing, backpressure, stderr to output channel, kill tree on deactivate (reuse opencode-chat's cleanup logic).
@@ -188,7 +188,7 @@ Exit criteria: every CLI feature usable from VS Code, ads visible, no orphan pro
 
 1. Backend order: terminal host first; native RPC UI second, on the opt-in experimental bridge.
 2. No upstream contact with Free Pi for now.
-3. Publisher `YasirArafat`, same as opencode-chat. Working name `free-pi-chat` (display name must not imply it is official Free Pi).
+3. Publisher `YasirArafat`, same as opencode-chat. Working name `free-pi` (display name must not imply it is official Free Pi).
 4. Minimum `free-pi-cli` version: **0.6.41** (adds `--model`, `-c`). Locator rejects older versions and offers `npm i -g free-pi-cli@latest`. Local machine has 0.6.32 and needs upgrading before testing.
 
 ## 8. Rough estimate
