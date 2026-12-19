@@ -77,8 +77,9 @@ npm install
 npm run build     # extension + webview + Tailwind
 npm run watch
 npm run lint
-npm test
-npm run package   # .vsix
+npm test                  # unit tests
+npm run test:integration  # runs the extension in a real VS Code with your free-pi-cli (sends a few small prompts; FREEPI_IT_PROMPTS=0 skips them)
+npm run package           # .vsix
 ```
 
 Press `F5` to launch an Extension Development Host.

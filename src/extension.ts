@@ -6,7 +6,12 @@ import { registerMentions } from "./features/Mentions";
 import { FreePiController } from "./FreePiController";
 import { ChatViewProvider } from "./views/ChatViewProvider";
 
-export function activate(context: vscode.ExtensionContext): void {
+// The returned object is used only by the integration tests (tests/integration).
+export interface FreePiApi {
+  controller: FreePiController;
+}
+
+export function activate(context: vscode.ExtensionContext): FreePiApi {
   const log = vscode.window.createOutputChannel("Free Pi", { log: true });
   const controller = new FreePiController(context, log);
   const view = new ChatViewProvider(context.extensionUri, controller);
@@ -69,6 +74,7 @@ export function activate(context: vscode.ExtensionContext): void {
   updateStatus();
   void controller.checkCli();
   void controller.refreshSessions();
+  return { controller };
 }
 
 export function deactivate(): void {}

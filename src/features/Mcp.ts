@@ -32,7 +32,10 @@ async function runAndReport(controller: FreePiController, args: string[], cwd: s
   if (!result) return false;
   controller.log.info(`mcp ${args.slice(1).join(" ")} exit ${result.code}\n${result.stdout}${result.stderr}`);
   if (result.code === 0) {
-    void vscode.window.showInformationMessage(done);
+    // e.g. a project server in an untrusted folder: added, but ignored until the folder is trusted.
+    const warning = `${result.stdout}\n${result.stderr}`.split("\n").find((l) => /not trusted|ignored/i.test(l));
+    if (warning) void vscode.window.showWarningMessage(`${done} ${warning.trim()}`);
+    else void vscode.window.showInformationMessage(done);
     return true;
   }
   const detail = (result.stderr || result.stdout).trim().split("\n").slice(-3).join(" ");

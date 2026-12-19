@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2
+
+- Integration test suite that runs the extension inside a real VS Code (`npm run test:integration`): commands, CLI detection, sessions, terminal chat, mentions, MCP, and the native chat end to end with real Free Pi prompts (streaming, /name, tool calls, a question answered with a typed answer, fork, hand-off to the terminal) plus the bridge check. 18/18 pass on free-pi-cli 0.6.41.
+- MCP: adding a project server in an untrusted folder now warns that Free Pi ignores it until the folder is trusted.
+
 ## 0.5.1
 
 - Fix: "free-pi-cli is not installed" when it is installed. If a VS Code window's extension host has a broken stream decoder (seen as `StringDecoder is not a constructor`, which also breaks VS Code's built-in Git), running the CLI failed and was reported as missing. Process output is now read as raw bytes and decoded with TextDecoder, so detection and the native chat keep working.

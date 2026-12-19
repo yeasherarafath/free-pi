@@ -2,7 +2,7 @@
   "name": "free-pi-chat",
   "displayName": "Free Pi AI Chat (Unofficial)",
   "description": "Free Pi AI chat in VS Code: the free AI coding agent (free-pi-cli, freepi.ai) in a sidebar chat or terminal tab. Free models like DeepSeek, Qwen, Kimi and GLM, sessions, @file mentions, MCP servers and AI commit messages. Unofficial.",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "preview": true,
   "publisher": "YasirArafat",
   "author": {
@@ -328,11 +328,13 @@
     "test:clean": "node -e \"require('fs').rmSync('dist-test',{recursive:true,force:true})\"",
     "release": "node release.js",
     "icon": "node scripts/make-icon.js",
-    "preview": "node preview/serve.js"
+    "preview": "node preview/serve.js",
+    "test:integration": "npm run build && node scripts/build-integration.js && node dist-test/integration/runTest.js"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
     "@types/vscode": "^1.85.0",
+    "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "^4.1.0",
     "autoprefixer": "^10.5.0",
     "esbuild": "^0.28.1",
