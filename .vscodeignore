@@ -22,3 +22,5 @@ tsconfig.test.json
 PLAN.md
 tsconfig.webview.json
 scripts/**
+preview/**
+media/screenshots/**

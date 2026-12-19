@@ -22,7 +22,7 @@ export async function load(url: string, context: unknown, next: Load) {
     // An explicit export shadows the same name from `export *`.
     const source =
       `export * from ${JSON.stringify(real)};\n` +
-      `export { InteractiveMode } from ${JSON.stringify(`${MODE}?real=${encodeURIComponent(real)}`)};\n`;
+      `export { InteractiveMode, ProjectTrustStore } from ${JSON.stringify(`${MODE}?real=${encodeURIComponent(real)}`)};\n`;
     return { format: "module", source, shortCircuit: true };
   }
   return next(url, context);

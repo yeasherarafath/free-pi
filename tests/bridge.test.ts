@@ -30,6 +30,12 @@ test("wrapUiContext renders component factories to lines and passes everything e
   assert.equal(wrapped.notify(), "n");
 });
 
+test("wrapUiContext hides custom() so free-pi-cli falls back to select dialogs", () => {
+  const wrapped = wrapUiContext({ setWidget() {}, custom: async () => "x", select: async () => "a" } as any, 60, () => {});
+  assert.equal(typeof wrapped.custom, "undefined");
+  assert.equal(typeof wrapped.select, "function");
+});
+
 test("wrapUiContext drops a factory that throws instead of crashing", () => {
   const logs: string[] = [];
   const calls: any[] = [];

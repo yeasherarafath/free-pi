@@ -75,6 +75,11 @@ export type DialogRequest = {
   options?: string[];
   placeholder?: string;
   prefill?: string;
+  timeoutMs?: number;
+  // select only: the option that leads to a typed answer ("Something else (type it)")
+  freeTextOption?: string;
+  // select only: options shown as small links ("Compare pros and cons", "Let the agent decide")
+  minorOptions?: string[];
 };
 
 export type DialogResponse = { value: string } | { confirmed: boolean } | { cancelled: true };
@@ -112,7 +117,7 @@ export type FromWebview =
   | { type: "chat:abort" }
   | { type: "chat:setModel"; provider: string; id: string }
   | { type: "chat:setThinking"; level: string }
-  | { type: "chat:dialogResponse"; id: string; response: DialogResponse }
+  | { type: "chat:dialogResponse"; id: string; response: DialogResponse; customText?: string }
   | { type: "chat:openTerminal" }
   | { type: "chat:openLink"; url: string }
   | { type: "chat:openFile"; path: string; line?: number }

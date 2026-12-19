@@ -10,6 +10,9 @@ import type { ChatInfo, CommandInfo, DialogRequest, DialogResponse, ImageAttachm
 export type ChatTarget = { kind: "new" } | { kind: "resume"; sessionId: string; file: string };
 
 const DIALOGS = new Set(["select", "confirm", "input", "editor"]);
+const FREE_TEXT_OPTION = /^something else\b|\(type it\)$/i;
+const MINOR_OPTION = /^(compare pros and cons|let the agent decide)$/i;
+const FREE_TEXT_WINDOW_MS = 15000;
 const TERMINAL_ONLY = new Set(["login", "logout", "import", "bug", "settings", "tree", "hotkeys", "scoped-models", "trust", "reload", "share", "changelog"]);
 
 function toModel(m: any): ModelInfo | undefined {
@@ -22,6 +25,8 @@ export class ChatSession implements vscode.Disposable {
   private rpc?: RpcProcess;
   private cwd?: string;
   private stderrTail: string[] = [];
+  // A typed answer waiting for the input dialog that follows "Something else (type it)".
+  private pendingFreeText?: { text: string; until: number };
   private readonly dialogs = new Map<string, DialogRequest>();
   private readonly emitter = new vscode.EventEmitter<ToWebview>();
   readonly onDidPost = this.emitter.event;
@@ -217,6 +222,8 @@ export class ChatSession implements vscode.Disposable {
         this.postInfo();
         break;
       case "agent_settled":
+        // An aborted run cancels any question it was waiting on.
+        if (event.aborted) for (const id of [...this.dialogs.keys()]) this.closeDialog(id);
         this.info = { ...this.info, streaming: false };
         this.postInfo();
         void this.refreshStats();
@@ -251,17 +258,31 @@ export class ChatSession implements vscode.Disposable {
 
   private onUi(req: UiRequest): void {
     if (DIALOGS.has(req.method)) {
+      if (req.method === "input" && this.pendingFreeText) {
+        const pending = this.pendingFreeText;
+        this.pendingFreeText = undefined;
+        if (Date.now() < pending.until) {
+          this.rpc?.respondUi(req.id, { value: pending.text });
+          return;
+        }
+      }
+      const options = Array.isArray(req.options) ? req.options.map((o) => stripAnsi(String(o))) : undefined;
       const dialog: DialogRequest = {
         id: req.id,
         method: req.method as DialogRequest["method"],
         title: typeof req.title === "string" ? stripAnsi(req.title) : undefined,
         message: typeof req.message === "string" ? stripAnsi(req.message) : undefined,
-        options: Array.isArray(req.options) ? req.options.map((o) => stripAnsi(String(o))) : undefined,
+        options,
+        freeTextOption: req.method === "select" ? options?.find((o) => FREE_TEXT_OPTION.test(o)) : undefined,
+        minorOptions: req.method === "select" ? options?.filter((o) => MINOR_OPTION.test(o)) : undefined,
         placeholder: typeof req.placeholder === "string" ? req.placeholder : undefined,
         prefill: typeof req.prefill === "string" ? req.prefill : undefined,
+        timeoutMs: typeof req.timeout === "number" && req.timeout > 0 ? req.timeout : undefined,
       };
       this.dialogs.set(req.id, dialog);
       this.post({ type: "chat:dialog", dialog });
+      // pi answers a timed-out dialog with its default by itself; just close the card.
+      if (dialog.timeoutMs) setTimeout(() => this.closeDialog(req.id), dialog.timeoutMs);
       return;
     }
     switch (req.method) {
@@ -303,10 +324,23 @@ export class ChatSession implements vscode.Disposable {
 
   // ---------- actions from the webview ----------
 
-  respondDialog(id: string, response: DialogResponse): void {
-    if (!this.dialogs.delete(id)) return;
-    this.rpc?.respondUi(id, response);
-    this.post({ type: "chat:dialogClosed", id });
+  // customText: a typed answer to a select that offers "Something else (type it)". That option is picked
+  // and the typed text answers the input dialog Free Pi opens next.
+  respondDialog(id: string, response: DialogResponse, customText?: string): void {
+    const dialog = this.dialogs.get(id);
+    if (!dialog) return;
+    const text = customText?.trim();
+    if (text && dialog.method === "select" && dialog.freeTextOption) {
+      this.pendingFreeText = { text, until: Date.now() + FREE_TEXT_WINDOW_MS };
+      this.rpc?.respondUi(id, { value: dialog.freeTextOption });
+    } else {
+      this.rpc?.respondUi(id, response);
+    }
+    this.closeDialog(id);
+  }
+
+  private closeDialog(id: string): void {
+    if (this.dialogs.delete(id)) this.post({ type: "chat:dialogClosed", id });
   }
 
   async send(text: string, images: ImageAttachment[] = []): Promise<void> {

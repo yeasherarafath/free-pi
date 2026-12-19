@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+- Redesigned sidebar: header with actions, full-width New chat, a "Current chat" card, a Sidebar chat / Terminal switch, search with icon, session rows with hover icons (rename, export, delete), an empty state.
+- Chat: icon header with the current model, welcome screen with suggestions, auto-growing input with attach button, round send/stop buttons, model and thinking chips, "Free Pi is working…" indicator, scroll-to-latest button, context usage meter.
+- Messages: Copy / commit actions only on the final answer of a turn (on hover), tool steps grouped tightly, collapsible "Thought process", tool cards with tool icons, spinners and status, clearer errors and notices.
+- Free Pi's questions (ask_user and other prompts) now work in the sidebar chat: numbered option buttons (1-9 keys), an inline "type your own answer" field that answers "Something else" in one step, Compare / Let the agent decide / Skip links, open questions with a text field. Before this, the bridge made Free Pi skip questions (it saw no terminal) and the two-option side-by-side view came back cancelled.
+- Dialogs close when Free Pi times them out or the run is stopped.
+- Up/Down recalls earlier messages; images can be attached with the paperclip as well as pasted.
+- Browser preview harness for UI work (`npm run preview`).
+
 ## 0.4.0
 
 - Syntax highlighting in chat code blocks (JS/TS, Python, shell, PHP, Go, Rust, C-family, SQL, CSS, JSON, YAML, HTML/XML), following the editor theme.

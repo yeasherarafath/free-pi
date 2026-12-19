@@ -108,7 +108,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, vscode.Disp
           await chat.setThinking(msg.level);
           break;
         case "chat:dialogResponse":
-          chat.respondDialog(msg.id, msg.response);
+          chat.respondDialog(msg.id, msg.response, msg.customText);
           break;
         case "chat:openTerminal":
           await chat.openInTerminal();

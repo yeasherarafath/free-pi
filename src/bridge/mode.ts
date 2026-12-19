@@ -4,6 +4,27 @@ import { inert, wrapUiContext } from "./widgets";
 
 const REAL = new URL(import.meta.url).searchParams.get("real") ?? "";
 const WIDGET_WIDTH = Number(process.env.FREEPI_BRIDGE_WIDGET_WIDTH) || 60;
+const pi: any = await import(REAL);
+
+let interactive = false;
+
+// free-pi-cli decides "is there a user to ask?" from stdin/stdout being TTYs; without this its ask_user
+// questions and other prompts are skipped under the bridge. Its own readline prompts (consent, sign-in,
+// trust) run before the first ProjectTrustStore is built, so stdin is only marked once they are done.
+function markInteractive(): void {
+  if (interactive) return;
+  interactive = true;
+  Object.defineProperty(process.stdin, "isTTY", { value: true, configurable: true });
+  Object.defineProperty(process.stdout, "isTTY", { value: true, configurable: true });
+  process.stderr.write(`[freepi-bridge] interactive (stdin tty: ${process.stdin.isTTY})\n`);
+}
+
+export const ProjectTrustStore = class extends pi.ProjectTrustStore {
+  constructor(...args: any[]) {
+    super(...args);
+    markInteractive();
+  }
+};
 
 function log(message: string): void {
   process.stderr.write(`[freepi-bridge] ${message}\n`);
@@ -33,9 +54,22 @@ export class InteractiveMode {
   }
 
   async run(): Promise<void> {
-    const pi = await import(REAL);
+    markInteractive();
     (globalThis as any).__freepiBridge?.restoreStdout();
     pi.initTheme?.();
+
+    // pi's extension runner always re-adds ui.custom(), which RPC mode can only answer with "undefined".
+    // Without it, free-pi-cli asks through select dialogs instead (ask_user side-by-side, free-model offer).
+    const runner = pi.ExtensionRunner?.prototype;
+    if (runner && !runner.__freepiBridgePatched) {
+      const wrap = runner.wrapUIPromptContext;
+      runner.wrapUIPromptContext = function (this: unknown, ui: unknown) {
+        const wrapped = wrap.call(this, ui);
+        delete wrapped.custom;
+        return wrapped;
+      };
+      runner.__freepiBridgePatched = true;
+    }
 
     const proto = pi.AgentSession?.prototype;
     if (proto && !proto.__freepiBridgePatched) {
@@ -46,9 +80,6 @@ export class InteractiveMode {
       };
       proto.__freepiBridgePatched = true;
     }
-
-    // The client shows the ad, so let free-pi count the impression as it does in a terminal.
-    Object.defineProperty(process.stdout, "isTTY", { value: true, configurable: true });
 
     log(`rpc mode ready (session ${this.runtime.session?.sessionId ?? "?"})`);
     await pi.runRpcMode(this.runtime);

@@ -21,6 +21,9 @@ export function inert(): any {
 export function wrapUiContext<T extends { setWidget: AnyFn; theme?: unknown }>(ui: T, width: number, log: (m: string) => void): T {
   return new Proxy(ui, {
     get(target, prop, receiver) {
+      // Custom terminal components cannot be shown over RPC. Without custom(), free-pi-cli falls back to
+      // select dialogs (ask_user side-by-side choices, the free-model offer) instead of reading "cancelled".
+      if (prop === "custom") return undefined;
       if (prop !== "setWidget") return Reflect.get(target, prop, receiver);
       return (key: string, content: unknown, options?: unknown) => {
         if (typeof content !== "function") return target.setWidget(key, content, options);

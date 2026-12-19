@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Free Pi Chat preview</title>
+<style>
+  /* VS Code Dark Modern sidebar tokens */
+  :root {
+    --vscode-font-family: "Segoe WPC", "Segoe UI", sans-serif;
+    --vscode-editor-font-family: Consolas, "Courier New", monospace;
+    --vscode-foreground: #cccccc;
+    --vscode-descriptionForeground: #9d9d9d;
+    --vscode-sideBar-background: #181818;
+    --vscode-editor-background: #1f1f1f;
+    --vscode-input-background: #313131;
+    --vscode-textLink-foreground: #4daafc;
+    --vscode-button-background: #0078d4;
+    --vscode-button-foreground: #ffffff;
+    --vscode-widget-border: #313131;
+    --vscode-toolbar-hoverBackground: rgba(90, 93, 94, 0.31);
+    --vscode-errorForeground: #f85149;
+    --vscode-focusBorder: #0078d4;
+    --vscode-charts-purple: #b180d7;
+    --vscode-charts-orange: #d18616;
+    --vscode-charts-green: #89d185;
+    --vscode-charts-yellow: #cca700;
+    --vscode-charts-blue: #3794ff;
+  }
+  html.light {
+    --vscode-foreground: #3b3b3b;
+    --vscode-descriptionForeground: #717171;
+    --vscode-sideBar-background: #f8f8f8;
+    --vscode-editor-background: #ffffff;
+    --vscode-input-background: #ffffff;
+    --vscode-widget-border: #e5e5e5;
+    --vscode-textLink-foreground: #005fb8;
+    --vscode-toolbar-hoverBackground: rgba(184, 184, 184, 0.31);
+  }
+  html, body { width: 100%; background: #0b0b0b; }
+  #root { width: 380px; height: 100vh; overflow: auto; background: var(--vscode-sideBar-background); border-right: 1px solid #333; }
+</style>
+<link rel="stylesheet" href="/dist/webview.css">
+</head>
+<body>
+<div id="root"></div>
+<script>
+  window.__sent = [];
+  window.acquireVsCodeApi = () => ({ postMessage: (m) => { window.__sent.push(m); console.log("[to-extension]", JSON.stringify(m)); window.__onSend && window.__onSend(m); } });
+  if (new URLSearchParams(location.search).get("theme") === "light") document.documentElement.classList.add("light");
+</script>
+<script src="/dist/webview.js"></script>
+<script src="/preview/scenario.js"></script>
+</body>
+</html>
