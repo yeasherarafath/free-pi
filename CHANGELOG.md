@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- Fix: "free-pi-cli is not installed" when it is installed. If a VS Code window's extension host has a broken stream decoder (seen as `StringDecoder is not a constructor`, which also breaks VS Code's built-in Git), running the CLI failed and was reported as missing. Process output is now read as raw bytes and decoded with TextDecoder, so detection and the native chat keep working.
+- When the CLI is installed but cannot be run, the sidebar now says so, shows the error, and offers Reload window / Check again / Show log instead of "not installed".
+
 ## 0.5.0
 
 - Redesigned sidebar: header with actions, full-width New chat, a "Current chat" card, a Sidebar chat / Terminal switch, search with icon, session rows with hover icons (rename, export, delete), an empty state.

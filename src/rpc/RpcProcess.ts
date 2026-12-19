@@ -66,11 +66,16 @@ export class RpcProcess extends EventEmitter {
       (record) => this.onRecord(record),
       (line) => this.emit("noise", line),
     );
-    child.stdout!.setEncoding("utf8");
-    child.stdout!.on("data", (chunk: string) => decoder.push(chunk));
-    child.stdout!.on("end", () => decoder.end());
-    child.stderr!.setEncoding("utf8");
-    child.stderr!.on("data", (chunk: string) => this.emit("stderr", chunk));
+    // TextDecoder (not stream.setEncoding) so multi-byte characters split across chunks decode correctly
+    // without depending on Node's string_decoder.
+    const out = new TextDecoder("utf-8");
+    const err = new TextDecoder("utf-8");
+    child.stdout!.on("data", (chunk: Buffer) => decoder.push(out.decode(chunk, { stream: true })));
+    child.stdout!.on("end", () => {
+      decoder.push(out.decode());
+      decoder.end();
+    });
+    child.stderr!.on("data", (chunk: Buffer) => this.emit("stderr", err.decode(chunk, { stream: true })));
     child.stdin!.on("error", () => {});
     child.on("error", (err) => this.finish(err));
     child.on("exit", (code) => this.finish(undefined, code));

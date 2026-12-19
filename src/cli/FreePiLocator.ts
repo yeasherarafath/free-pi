@@ -75,6 +75,7 @@ export class FreePiLocator {
     const onPath = await which(BIN);
     candidates.push(...(isWin ? onPath.filter((p) => /\.cmd$/i.test(p)) : onPath));
 
+    let failure: { command: string; message: string } | undefined;
     for (const command of [...new Set(candidates)]) {
       const entry = entryFromCommand(command);
       if (!entry) {
@@ -86,7 +87,8 @@ export class FreePiLocator {
         const r = await execFileResult(node, [entry, "--version"]);
         const version = parseVersion(r.stdout + r.stderr);
         if (!version) {
-          this.log(`locate: ${entry} gave no version (exit ${r.code})`);
+          this.log(`locate: ${entry} gave no version (exit ${r.code}): ${(r.stderr || r.stdout).trim().slice(0, 300)}`);
+          failure ??= { command, message: (r.stderr || r.stdout).trim().split("\n").slice(-1)[0] || `exit code ${r.code}` };
           continue;
         }
         this.log(`locate: ${node} ${entry} -> ${version}`);
@@ -95,9 +97,12 @@ export class FreePiLocator {
         }
         return { status: { state: "ok", version, command }, handle: { node, entry, version } };
       } catch (err) {
-        this.log(`locate: ${command} failed: ${(err as Error).message}`);
+        this.log(`locate: ${command} failed: ${(err as Error).stack ?? err}`);
+        failure ??= { command, message: (err as Error).message };
       }
     }
+    // Installed but could not be run is not the same as "not installed".
+    if (failure) return { status: { state: "error", ...failure } };
     return { status: { state: "missing" } };
   }
 }

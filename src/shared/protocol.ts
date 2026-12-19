@@ -2,7 +2,8 @@ export type CliStatus =
   | { state: "checking" }
   | { state: "missing" }
   | { state: "outdated"; version: string; min: string; command: string }
-  | { state: "ok"; version: string; command: string };
+  | { state: "ok"; version: string; command: string }
+  | { state: "error"; message: string; command: string };
 
 export interface SessionItem {
   id: string;
@@ -112,6 +113,8 @@ export type FromWebview =
   | { type: "signIn" }
   | { type: "menu" }
   | { type: "refresh" }
+  | { type: "reloadWindow" }
+  | { type: "showLog" }
   | { type: "setBackend"; backend: Backend }
   | { type: "chat:send"; text: string; images: ImageAttachment[] }
   | { type: "chat:abort" }

@@ -22,7 +22,7 @@ export function activate(context: vscode.ExtensionContext): void {
     } else {
       status.text = cli.state === "checking" ? "$(sync~spin) Free Pi" : "$(warning) Free Pi";
       status.tooltip =
-        cli.state === "missing" ? "free-pi-cli not found" : cli.state === "outdated" ? `free-pi-cli ${cli.version} is too old` : cli.state === "ok" ? "Not signed in" : "Checking free-pi-cli…";
+        cli.state === "missing" ? "free-pi-cli not found" : cli.state === "error" ? `free-pi-cli could not be run: ${cli.message}` : cli.state === "outdated" ? `free-pi-cli ${cli.version} is too old` : cli.state === "ok" ? "Not signed in" : "Checking free-pi-cli…";
       status.backgroundColor = cli.state === "checking" ? undefined : new vscode.ThemeColor("statusBarItem.warningBackground");
     }
     status.show();

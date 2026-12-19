@@ -94,17 +94,32 @@ function cliCard(status: CliStatus): HTMLElement | undefined {
     el(
       "div",
       "text-headline text-on-surface",
-      status.state === "checking" ? "Checking free-pi-cli…" : status.state === "missing" ? "free-pi-cli is not installed" : `free-pi-cli ${status.version} is too old`,
+      status.state === "checking"
+        ? "Checking free-pi-cli…"
+        : status.state === "missing"
+          ? "free-pi-cli is not installed"
+          : status.state === "error"
+            ? "free-pi-cli could not be started"
+            : `free-pi-cli ${status.version} is too old`,
     ),
   );
   card.append(head);
   if (status.state === "missing") card.append(el("div", "text-body-sm text-on-surface-variant", "Free Pi Chat runs the Free Pi CLI on your machine. Install it with npm (Node 22.15+), or set freepi-chat.cliPath."));
   if (status.state === "outdated") card.append(el("div", "text-body-sm text-on-surface-variant", `Version ${status.min} or newer is required.`));
+  if (status.state === "error") {
+    card.append(
+      el("div", "text-body-sm text-on-surface-variant", "It is installed, but running it from VS Code failed. This usually clears after reloading the window."),
+      el("div", "px-2 py-1 rounded bg-surface-container-lowest font-code text-label text-error break-words", status.message),
+    );
+  }
 
   const actions = el("div", "flex gap-2 pt-1");
   if (status.state === "missing") actions.append(button("Install free-pi-cli", "primary", () => send({ type: "installCli" }), undefined, "download"));
   if (status.state === "outdated") actions.append(button("Update", "primary", () => send({ type: "installCli" }), undefined, "download"));
+  if (status.state === "error") actions.append(button("Reload window", "primary", () => send({ type: "reloadWindow" }), undefined, "refresh"));
   if (status.state !== "checking") actions.append(button("Check again", "secondary", () => send({ type: "recheckCli" }), undefined, "refresh"));
+  if (status.state === "error") actions.append(button("Show log", "ghost", () => send({ type: "showLog" })));
+  actions.classList.add("flex-wrap");
   if (actions.childElementCount) card.append(actions);
   return card;
 }

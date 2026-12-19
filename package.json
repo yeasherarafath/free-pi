@@ -2,7 +2,7 @@
   "name": "free-pi-chat",
   "displayName": "Free Pi AI Chat (Unofficial)",
   "description": "Free Pi AI chat in VS Code: the free AI coding agent (free-pi-cli, freepi.ai) in a sidebar chat or terminal tab. Free models like DeepSeek, Qwen, Kimi and GLM, sessions, @file mentions, MCP servers and AI commit messages. Unofficial.",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "preview": true,
   "publisher": "YasirArafat",
   "author": {

@@ -92,6 +92,12 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, vscode.Disp
         case "refresh":
           await c.refreshSessions();
           break;
+        case "reloadWindow":
+          await vscode.commands.executeCommand("workbench.action.reloadWindow");
+          break;
+        case "showLog":
+          c.log.show();
+          break;
         case "setBackend":
           await c.setBackend(msg.backend);
           break;

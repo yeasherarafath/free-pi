@@ -175,6 +175,16 @@ export class FreePiController implements vscode.Disposable {
       return;
     }
     if (status.state === "checking") return;
+    if (status.state === "error") {
+      const pick = await vscode.window.showErrorMessage(
+        `free-pi-cli is installed but could not be run: ${status.message}`,
+        "Reload Window",
+        "Show Log",
+      );
+      if (pick === "Reload Window") await vscode.commands.executeCommand("workbench.action.reloadWindow");
+      if (pick === "Show Log") this.log.show();
+      return;
+    }
     const message =
       status.state === "outdated"
         ? `free-pi-cli ${status.version} is too old. Version ${status.min} or newer is required.`
