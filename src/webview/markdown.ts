@@ -1,7 +1,5 @@
 import { Marked } from "marked";
-
-const escapeHtml = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+import { escapeHtml, highlight } from "../shared/highlight";
 
 // Raw HTML from the model is shown as text, never parsed; links are opened by the extension.
 const marked = new Marked({
@@ -20,7 +18,7 @@ const marked = new Marked({
     },
     code({ text, lang }) {
       const language = (lang ?? "").split(/\s/)[0];
-      return `<div class="md-code"><div class="md-code-head"><span>${escapeHtml(language)}</span><button class="md-copy" type="button">Copy</button></div><pre><code>${escapeHtml(text)}</code></pre></div>`;
+      return `<div class="md-code"><div class="md-code-head"><span>${escapeHtml(language)}</span><button class="md-copy" type="button">Copy</button></div><pre><code>${highlight(text, language)}</code></pre></div>`;
     },
   },
 });

@@ -5,6 +5,7 @@ import { button, el, send } from "./dom";
 import { renderMarkdown } from "./markdown";
 
 const MAX_RESULT_CHARS = 6000;
+const PROSE_WIDGETS = new Set(["freepi-startup-notes"]);
 const LOCAL_COMMANDS: { name: string; description: string }[] = [
   { name: "new", description: "Start a new session" },
   { name: "compact", description: "Compact the conversation context" },
@@ -13,6 +14,8 @@ const LOCAL_COMMANDS: { name: string; description: string }[] = [
   { name: "thinking", description: "Set the thinking level" },
   { name: "session", description: "Show session statistics" },
   { name: "copy", description: "Copy the last answer" },
+  { name: "fork", description: "Fork a new session from an earlier message" },
+  { name: "clone", description: "Duplicate this session" },
   { name: "export", description: "Export the session as HTML" },
 ];
 
@@ -82,6 +85,7 @@ export class ChatView {
   private readonly stopButton: HTMLButtonElement;
   private readonly statusLine = el("div", "px-3 pb-1 flex flex-wrap gap-x-2 text-label text-on-surface-variant");
   private images: ImageAttachment[] = [];
+  private readonly dismissed = new Set<string>();
   private popupItems: { label: string; detail?: string; apply: () => void }[] = [];
   private popupIndex = 0;
   private fileRequest = 0;
@@ -232,9 +236,21 @@ export class ChatView {
     const above: HTMLElement[] = [];
     const below: HTMLElement[] = [];
     for (const [key, widget] of Object.entries(info.widgets)) {
-      const box = el("div", "my-1 p-1.5 rounded border border-outline-variant bg-surface-container-low");
+      const lines = widget.lines.map((l) => l.replace(/\s+$/, ""));
+      const signature = `${key}\u0000${lines.join("\n")}`;
+      if (this.dismissed.has(signature)) continue;
+      const box = el("div", "relative my-1 p-1.5 pr-6 rounded border border-outline-variant bg-surface-container-low");
       box.dataset.widget = key;
-      box.append(...widget.lines.map(ansiLine));
+      // Notes are rendered by the CLI at a fixed width; rejoin them so they wrap to the sidebar.
+      box.append(...(PROSE_WIDGETS.has(key) ? [ansiLine(lines.map((l) => l.trim()).join(" "))] : lines.map(ansiLine)));
+      if (!key.startsWith("freepi-ad")) {
+        const close = button("×", "icon", () => {
+          this.dismissed.add(signature);
+          box.remove();
+        }, "Dismiss");
+        close.classList.add("absolute", "top-0.5", "right-0.5");
+        box.append(close);
+      }
       (widget.placement === "belowEditor" ? below : above).push(box);
     }
     this.widgetsAbove.replaceChildren(...above);
@@ -301,10 +317,24 @@ export class ChatView {
   private renderMessage(m: ChatMessage, previous?: HTMLElement): HTMLElement {
     const msg = m.message;
     if (m.role === "user") {
-      const node = el("div", "self-end max-w-[90%] px-3 py-2 rounded-lg bg-surface-container-high text-body text-on-surface whitespace-pre-wrap break-words");
-      node.textContent = textOf(msg.content);
-      node.append(...images(msg.content));
-      return node;
+      const wrap = el("div", "group self-end max-w-[90%] flex flex-col items-end gap-0.5");
+      const bubble = el("div", "px-3 py-2 rounded-lg bg-surface-container-high text-body text-on-surface whitespace-pre-wrap break-words");
+      const text = textOf(msg.content);
+      bubble.textContent = text;
+      bubble.append(...images(msg.content));
+      wrap.append(bubble);
+      if (!m.streaming && text) {
+        const actions = el("div", "invisible group-hover:visible group-focus-within:visible flex gap-0.5");
+        actions.append(
+          button("Copy", "ghost", () => send({ type: "chat:copy", text })),
+          button("Fork from here", "ghost", () => {
+            const index = this.model.visible().filter((x) => x.role === "user").findIndex((x) => x.key === m.key);
+            send({ type: "chat:fork", index, text });
+          }, "Start a new session from before this message, with the message ready to edit"),
+        );
+        wrap.append(actions);
+      }
+      return wrap;
     }
     if (m.role === "assistant") return this.renderAssistant(m, previous);
     if (m.role === "custom") {

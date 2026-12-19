@@ -97,3 +97,13 @@ body { background: var(--bg); color: var(--fg); font: var(--font-body); }
 
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
+
+/* ===== Syntax highlighting (follows the theme's chart colors) ===== */
+.hl-keyword { color: var(--vscode-charts-purple, #c586c0); }
+.hl-string { color: var(--vscode-charts-orange, #ce9178); }
+.hl-number { color: var(--vscode-charts-green, #b5cea8); }
+.hl-comment { color: var(--muted); font-style: italic; }
+.hl-func { color: var(--vscode-charts-yellow, #dcdcaa); }
+.hl-attr { color: var(--vscode-charts-blue, #9cdcfe); }
+.hl-tag { color: var(--vscode-charts-blue, #569cd6); }
+.hl-var { color: var(--vscode-charts-blue, #9cdcfe); }

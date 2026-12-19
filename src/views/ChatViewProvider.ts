@@ -116,6 +116,12 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, vscode.Disp
         case "chat:compact":
           await chat.compact();
           break;
+        case "chat:fork":
+          await chat.forkFrom(msg.index, msg.text);
+          break;
+        case "chat:clone":
+          await chat.clone();
+          break;
         case "chat:openLink":
           if (isSafeLink(msg.url)) await vscode.env.openExternal(vscode.Uri.parse(msg.url));
           break;

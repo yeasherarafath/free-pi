@@ -10,7 +10,7 @@ import type { ChatInfo, CommandInfo, DialogRequest, DialogResponse, ImageAttachm
 export type ChatTarget = { kind: "new" } | { kind: "resume"; sessionId: string; file: string };
 
 const DIALOGS = new Set(["select", "confirm", "input", "editor"]);
-const TERMINAL_ONLY = new Set(["login", "logout", "import", "bug", "settings", "tree", "fork", "clone", "hotkeys", "scoped-models", "trust", "reload", "share", "changelog"]);
+const TERMINAL_ONLY = new Set(["login", "logout", "import", "bug", "settings", "tree", "hotkeys", "scoped-models", "trust", "reload", "share", "changelog"]);
 
 function toModel(m: any): ModelInfo | undefined {
   if (!m?.id) return undefined;
@@ -362,6 +362,12 @@ export class ChatSession implements vscode.Disposable {
       case "resume":
         this.notice("Pick a session from the list (back arrow).", "info");
         return true;
+      case "fork":
+        await this.pickFork();
+        return true;
+      case "clone":
+        await this.clone();
+        return true;
       case "quit":
       case "exit":
         await this.stop();
@@ -373,6 +379,61 @@ export class ChatSession implements vscode.Disposable {
       return true;
     }
     return false;
+  }
+
+  // ---------- fork / clone ----------
+
+  private async forkMessages(): Promise<{ entryId: string; text: string }[]> {
+    const r = await this.request({ type: "get_fork_messages" });
+    return Array.isArray(r.data?.messages) ? r.data.messages : [];
+  }
+
+  // index: position among the visible user messages; the text must match so the right entry is used.
+  async forkFrom(index: number, text: string): Promise<void> {
+    const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+    const list = await this.forkMessages();
+    const same = list.filter((m) => norm(m.text) === norm(text));
+    const pick = same.length === 1 ? same[0] : list[index] && norm(list[index].text) === norm(text) ? list[index] : same[0];
+    if (!pick) {
+      this.notice("Could not find that message on the current branch.", "warning");
+      return;
+    }
+    await this.fork(pick.entryId);
+  }
+
+  private async pickFork(): Promise<void> {
+    const list = await this.forkMessages();
+    if (!list.length) {
+      this.notice("There is no earlier message to fork from.", "info");
+      return;
+    }
+    const pick = await vscode.window.showQuickPick(
+      list.map((m, i) => ({ label: m.text.replace(/\s+/g, " ").slice(0, 120) || "(empty)", description: `#${i + 1}`, entryId: m.entryId })).reverse(),
+      { placeHolder: "Fork a new session from this message" },
+    );
+    if (pick) await this.fork(pick.entryId);
+  }
+
+  private async fork(entryId: string): Promise<void> {
+    if (this.info.streaming) await this.request({ type: "abort" });
+    const r = await this.request({ type: "fork", entryId });
+    if (!r.success || r.data?.cancelled) {
+      this.notice(r.error ?? "Free Pi cancelled the fork.", "warning");
+      return;
+    }
+    await this.sync(true);
+    if (typeof r.data?.text === "string") this.post({ type: "chat:insert", text: r.data.text, replace: true });
+    this.notice("Forked into a new session. Edit the message and send it.", "info");
+  }
+
+  async clone(): Promise<void> {
+    const r = await this.request({ type: "clone" });
+    if (!r.success || r.data?.cancelled) {
+      this.notice(r.error ?? "Free Pi cancelled the clone.", "warning");
+      return;
+    }
+    await this.sync(true);
+    this.notice("Cloned into a new session.", "info");
   }
 
   async abort(): Promise<void> {

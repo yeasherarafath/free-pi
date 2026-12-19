@@ -119,4 +119,6 @@ export type FromWebview =
   | { type: "chat:copy"; text: string }
   | { type: "chat:toCommit"; text: string }
   | { type: "chat:searchFiles"; requestId: number; query: string }
-  | { type: "chat:compact" };
+  | { type: "chat:compact" }
+  | { type: "chat:fork"; index: number; text: string }
+  | { type: "chat:clone" };

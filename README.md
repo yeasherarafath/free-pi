@@ -73,6 +73,25 @@ npm run package   # .vsix
 
 Press `F5` to launch an Extension Development Host.
 
+## Release
+
+```bash
+npm run release            # patch bump, build, package to release/, commit, tag, push, GitHub release
+npm run release -- minor   # or: major, beta, 1.2.3, --dry-run
+```
+
+Pushing a `v*` tag runs `.github/workflows/publish.yml`, which packages the extension and publishes it to Open VSX (needs the `OPEN_VSX_TOKEN` secret). VS Marketplace publishing is in the same workflow, commented out until a `VSCE_PAT` secret exists. `npm run icon` regenerates `media/icon.png`.
+
+## Disclaimer
+
+Free Pi Chat is an independent project. It is not made by, endorsed by or affiliated with Free Pi or the pi project. "Free Pi" and "pi" are used only to say what this extension works with. Free Pi's terms of service and privacy policy apply to everything you do through it: https://freepi.ai/terms and https://freepi.ai/privacy.
+
+The experimental native chat relies on an unofficial bridge into `free-pi-cli` internals. It keeps Free Pi's sign-in, ads, credit checks and confirmations intact, but it can break when `free-pi-cli` updates, so it only runs on tested versions.
+
+## Privacy
+
+The extension collects no telemetry and talks to no server of its own. It runs your local `free-pi-cli`, which talks to Free Pi. It reads Free Pi's local session files to list your sessions and only checks that a sign-in token exists; it never reads, shows or sends the token.
+
 ## License
 
 MIT

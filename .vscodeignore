@@ -21,3 +21,4 @@ tsconfig.test.json
 .github/**
 PLAN.md
 tsconfig.webview.json
+scripts/**

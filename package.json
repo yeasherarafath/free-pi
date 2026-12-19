@@ -2,7 +2,7 @@
   "name": "free-pi-chat",
   "displayName": "Free Pi Chat (Unofficial)",
   "description": "Unofficial VS Code companion for the Free Pi (free-pi-cli) AI coding agent",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "preview": true,
   "publisher": "YasirArafat",
   "author": {
@@ -40,6 +40,7 @@
     "cursor",
     "windsurf"
   ],
+  "icon": "media/icon.png",
   "galleryBanner": {
     "color": "#131313",
     "theme": "dark"
@@ -306,7 +307,8 @@
     "lint": "tsc --noEmit && tsc --noEmit -p tsconfig.webview.json",
     "test": "tsc -p tsconfig.test.json && node --test dist-test/tests/*.test.js",
     "test:clean": "node -e \"require('fs').rmSync('dist-test',{recursive:true,force:true})\"",
-    "release": "node release.js"
+    "release": "node release.js",
+    "icon": "node scripts/make-icon.js"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

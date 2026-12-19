@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Syntax highlighting in chat code blocks (JS/TS, Python, shell, PHP, Go, Rust, C-family, SQL, CSS, JSON, YAML, HTML/XML), following the editor theme.
+- Native chat: "Fork from here" on your messages, /fork and /clone.
+- Native chat: Free Pi's startup notes wrap to the sidebar and can be dismissed; ads cannot be dismissed.
+- Marketplace icon, release, disclaimer and privacy notes.
+
 ## 0.3.0
 
 - Native chat in the sidebar (experimental, `freepi-chat.backend: "native"`), running on the RPC bridge: streamed answers and thinking, tool cards (bash output, edit diffs, write previews, images), Free Pi dialogs (credit confirmations, ask_user) as buttons, credit status and ad widgets with working links, model and thinking pickers, steer while running, stop, compact, `/` command and `@` file autocomplete, pasted images, copy and "Use as commit message".
