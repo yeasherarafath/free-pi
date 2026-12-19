@@ -16,6 +16,7 @@ This extension is not made by or affiliated with Free Pi. It runs the `free-pi-c
 - **MCP servers** — list, add (command or URL, global or per project), sign in, sign out, remove.
 - **Account** — sign in (browser or GitHub device code; device code is automatic in remote windows), sign out, redeem credit codes, usage, buy credits, invite.
 - **Commit message** — Source Control button that asks Free Pi for a Conventional Commits message for your staged changes.
+- **Experimental RPC bridge** — groundwork for a native chat UI; see below.
 - **CLI check** — detects `free-pi-cli`, requires 0.6.41 or newer, and offers to install or update it.
 
 ## Requirements
@@ -37,7 +38,22 @@ The first run shows Free Pi's terms, a short guest trial and sign-in in the term
 
 ## How it works
 
-`free-pi-cli` only has a terminal UI, so the extension starts it as `node <free-pi-cli>/dist/index.js …` in a VS Code terminal and reads sessions from `~/.free-pi/agent/sessions`. A native chat UI over pi's RPC protocol is planned; see `PLAN.md`.
+`free-pi-cli` only has a terminal UI, so the extension starts it as `node <free-pi-cli>/dist/index.js …` in a VS Code terminal and reads sessions from `~/.free-pi/agent/sessions`.
+
+### Experimental RPC bridge
+
+A native chat UI needs pi's JSON RPC protocol, which `free-pi-cli` does not expose. `dist/bridge/` is an unofficial Node loader hook that starts `free-pi-cli` normally (same sign-in, provider, tools, ads and credit checks) but serves the session over pi's RPC mode instead of the terminal UI:
+
+```bash
+node --import ./dist/bridge/register.mjs <free-pi-cli>/dist/index.js --new
+```
+
+- Ads and other widgets are rendered to text lines (with their links) and sent to the client instead of being dropped.
+- Credit confirmations ("use premium credits?") arrive as RPC `select` dialogs.
+- Terminal-only commands (`/login`, `/logout`, `/import`, `/bug`, the model picker overlay) are not available over RPC; the extension keeps using the terminal for those.
+- It patches `free-pi-cli` internals, so it runs only on tested versions (currently 0.6.41) and turns off Free Pi's self-update for that process.
+
+Run **Free Pi: Test Experimental RPC Bridge** to check it on your machine (no prompt is sent, no credits are used). The chat UI that uses it comes next; see `PLAN.md`.
 
 ## Development
 

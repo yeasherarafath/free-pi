@@ -1,6 +1,8 @@
 # Free Pi VS Code Extension — Plan
 
-**Status (2026-12-19):** Phase 0 (scaffold) and Phase 1 (terminal host) are implemented in v0.1.0. Next: Phase 2a (experimental RPC bridge).
+**Status (2026-12-19):** Phase 0 (scaffold) and Phase 1 (terminal host) shipped in v0.1.0; Phase 2a (experimental RPC bridge) in v0.2.0. Next: Phase 2 (native chat UI on the bridge).
+
+**Phase 2a findings (free-pi-cli 0.6.41):** the loader-hook bridge works end to end (state, models, commands, prompt streaming, credit status). `installPiPatches()` patches InteractiveMode internals; the bridge absorbs those calls with an inert proxy. Credit guards (big turn, saved credits) use `ctx.ui.select`, so they work as RPC dialogs. Ads use `setWidget` component factories, which the bridge renders to text lines with OSC 8 links. Gravity impressions fire only when stdout is a TTY, so the bridge marks stdout as a TTY once RPC mode starts. Lost under RPC: free-pi's TUI-only handlers (`/login`, `/logout`, `/import`, `/bug`, model picker overlay, model persistence on switch); route those to the terminal backend.
 
 Goal: a VS Code / VSCodium / Cursor / Windsurf extension for [Free Pi](https://freepi.ai) (`free-pi-cli`) with the same shape as `E:\laragon\www\opencode-chat` (sidebar chat webview, session list, file mentions, commit messages), exposing every Free Pi feature.
 

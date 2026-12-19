@@ -2,7 +2,7 @@
   "name": "free-pi-chat",
   "displayName": "Free Pi Chat (Unofficial)",
   "description": "Unofficial VS Code companion for the Free Pi (free-pi-cli) AI coding agent",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "preview": true,
   "publisher": "YasirArafat",
   "author": {
@@ -206,6 +206,11 @@
       {
         "command": "freepi-chat.showLog",
         "title": "Show Log",
+        "category": "Free Pi"
+      },
+      {
+        "command": "freepi-chat.testBridge",
+        "title": "Test Experimental RPC Bridge",
         "category": "Free Pi"
       }
     ],

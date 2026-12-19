@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { testBridge } from "./features/BridgeCheck";
 import { generateCommitMessage } from "./features/CommitMessage";
 import { manageMcp } from "./features/Mcp";
 import { registerMentions } from "./features/Mentions";
@@ -61,6 +62,7 @@ export function activate(context: vscode.ExtensionContext): void {
     command("freepi-chat.signOut", () => controller.signOut()),
     command("freepi-chat.manageMcp", () => manageMcp(controller)),
     command("freepi-chat.generateCommitMessage", (scm?: { rootUri?: vscode.Uri }) => generateCommitMessage(controller, scm)),
+    command("freepi-chat.testBridge", () => testBridge(controller, context.extensionUri)),
     ...registerMentions(controller),
   );
 

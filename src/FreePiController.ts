@@ -139,7 +139,7 @@ export class FreePiController implements vscode.Disposable {
     return this.checking;
   }
 
-  private async ensureHandle(): Promise<CliHandle | undefined> {
+  async ensureHandle(): Promise<CliHandle | undefined> {
     if (this.handle) return this.handle;
     const status = await this.checkCli();
     if (this.handle) return this.handle;

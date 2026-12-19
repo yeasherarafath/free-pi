@@ -18,3 +18,10 @@ export function compareVersions(a: string, b: string): number {
 export function meetsMinimum(version: string, min: string = MIN_CLI_VERSION): boolean {
   return compareVersions(version, min) >= 0;
 }
+
+// The RPC bridge patches free-pi-cli internals, so it only runs on versions it was tested with.
+export const BRIDGE_TESTED_VERSIONS = ["0.6.41"];
+
+export function isBridgeTested(version: string): boolean {
+  return BRIDGE_TESTED_VERSIONS.includes(version);
+}

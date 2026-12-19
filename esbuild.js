@@ -38,17 +38,32 @@ async function build() {
     minify: false,
   };
 
+  // Experimental RPC bridge: plain ESM files loaded by node --import, not by VS Code.
+  const bridgeConfig = {
+    entryPoints: ["register", "hooks", "mode"].map((n) => path.resolve(__dirname, `src/bridge/${n}.ts`)),
+    bundle: true,
+    outdir: path.resolve(__dirname, "dist/bridge"),
+    outExtension: { ".js": ".mjs" },
+    format: "esm",
+    platform: "node",
+    target: "node22",
+    sourcemap: false,
+    minify: false,
+  };
+
   if (isWatch) {
     const extCtx = await esbuild.context(extConfig);
     const wvCtx = await esbuild.context(webviewConfig);
-    await Promise.all([extCtx.watch(), wvCtx.watch()]);
+    const brCtx = await esbuild.context(bridgeConfig);
+    await Promise.all([extCtx.watch(), wvCtx.watch(), brCtx.watch()]);
     console.log("Watching for changes...");
   } else {
     await Promise.all([
       esbuild.build(extConfig),
       esbuild.build(webviewConfig),
+      esbuild.build(bridgeConfig),
     ]);
-    console.log("Build complete: dist/extension.js + dist/webview.js");
+    console.log("Build complete: dist/extension.js + dist/webview.js + dist/bridge/");
   }
 }
 
