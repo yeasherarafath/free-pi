@@ -16,7 +16,7 @@ This extension is not made by or affiliated with Free Pi. It runs the `free-pi-c
 - **MCP servers** — list, add (command or URL, global or per project), sign in, sign out, remove.
 - **Account** — sign in (browser or GitHub device code; device code is automatic in remote windows), sign out, redeem credit codes, usage, buy credits, invite.
 - **Commit message** — Source Control button that asks Free Pi for a Conventional Commits message for your staged changes.
-- **Experimental RPC bridge** — groundwork for a native chat UI; see below.
+- **Native chat (experimental)** — chat with Free Pi directly in the sidebar: streaming answers, thinking, tool cards with diffs, model and thinking-level pickers, `/` and `@` autocomplete, pasted images, Free Pi's credit status and ad widgets, credit confirmations as buttons, "Use as commit message". Turn it on with the checkbox in the sidebar or `freepi-chat.backend: "native"`.
 - **CLI check** — detects `free-pi-cli`, requires 0.6.41 or newer, and offers to install or update it.
 
 ## Requirements
@@ -31,6 +31,7 @@ The first run shows Free Pi's terms, a short guest trial and sign-in in the term
 | Setting | Description |
 |---|---|
 | `freepi-chat.cliPath` | Path to `free-pi-cli` (or its `dist/index.js`). Empty = auto-detect. |
+| `freepi-chat.backend` | `terminal` (default) or `native` (experimental sidebar chat). |
 | `freepi-chat.terminalLocation` | `editor` (default) or `panel`. |
 | `freepi-chat.defaultModel` | Model id passed as `--model` for new chats. |
 | `freepi-chat.deviceLogin` | Sign in with a GitHub device code instead of the browser. |
@@ -53,7 +54,11 @@ node --import ./dist/bridge/register.mjs <free-pi-cli>/dist/index.js --new
 - Terminal-only commands (`/login`, `/logout`, `/import`, `/bug`, the model picker overlay) are not available over RPC; the extension keeps using the terminal for those.
 - It patches `free-pi-cli` internals, so it runs only on tested versions (currently 0.6.41) and turns off Free Pi's self-update for that process.
 
-Run **Free Pi: Test Experimental RPC Bridge** to check it on your machine (no prompt is sent, no credits are used). The chat UI that uses it comes next; see `PLAN.md`.
+Run **Free Pi: Test Experimental RPC Bridge** to check it on your machine (no prompt is sent, no credits are used).
+
+### Native chat
+
+With `freepi-chat.backend` set to `native`, New chat, Continue and clicking a session open the chat in the sidebar instead of a terminal. One Free Pi process serves the current folder and switches sessions in place. Sign in once in the terminal first (Free Pi's consent and sign-in need a terminal). `/login`, `/logout`, `/import`, `/tree`, `/fork` and a few other terminal-only commands offer to reopen the session in the terminal; the "open in terminal" button does the same at any time.
 
 ## Development
 

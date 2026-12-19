@@ -10,6 +10,6 @@
     "noImplicitAny": false,
     "skipLibCheck": true
   },
-  "include": ["src/cli/FreePiVersion.ts", "src/cli/FreePiPaths.ts", "src/sessions/sessionFile.ts", "src/terminal/launchArgs.ts", "src/shared/grouping.ts", "src/features/slashCommands.ts", "src/rpc/jsonl.ts", "src/rpc/RpcProcess.ts", "src/bridge/widgets.ts", "tests/*.test.ts"],
+  "include": ["src/cli/FreePiVersion.ts", "src/cli/FreePiPaths.ts", "src/sessions/sessionFile.ts", "src/terminal/launchArgs.ts", "src/shared/grouping.ts", "src/features/slashCommands.ts", "src/rpc/jsonl.ts", "src/rpc/RpcProcess.ts", "src/bridge/widgets.ts", "src/shared/ansi.ts", "src/shared/chatModel.ts", "tests/*.test.ts"],
   "exclude": ["src/webview"]
 }

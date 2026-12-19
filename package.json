@@ -2,7 +2,7 @@
   "name": "free-pi-chat",
   "displayName": "Free Pi Chat (Unofficial)",
   "description": "Unofficial VS Code companion for the Free Pi (free-pi-cli) AI coding agent",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "preview": true,
   "publisher": "YasirArafat",
   "author": {
@@ -60,6 +60,19 @@
           "type": "string",
           "default": "",
           "description": "Path to the free-pi-cli executable (or its dist/index.js). Leave empty to auto-detect."
+        },
+        "freepi-chat.backend": {
+          "type": "string",
+          "enum": [
+            "terminal",
+            "native"
+          ],
+          "enumDescriptions": [
+            "Run Free Pi's own terminal UI in an editor tab or the panel. Every Free Pi feature works.",
+            "Experimental: chat in the sidebar through an unofficial RPC bridge. Needs free-pi-cli 0.6.41 and a signed-in CLI; a few terminal-only commands open the terminal."
+          ],
+          "default": "terminal",
+          "description": "How Free Pi chats are shown."
         },
         "freepi-chat.terminalLocation": {
           "type": "string",
@@ -309,5 +322,8 @@
     "@vscode/vsce": {
       "minimatch": "^11.0.5"
     }
+  },
+  "dependencies": {
+    "marked": "^18.0.5"
   }
 }

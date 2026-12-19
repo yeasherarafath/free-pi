@@ -1,36 +1,13 @@
 import { groupByDay, relativeTime } from "../shared/grouping";
-import type { CliStatus, FromWebview, SessionItem, ToWebview, ViewState } from "../shared/protocol";
+import type { CliStatus, SessionItem, ToWebview, ViewState } from "../shared/protocol";
+import { ChatView } from "./chat";
+import { button, el, send } from "./dom";
 
-declare function acquireVsCodeApi(): { postMessage(msg: FromWebview): void };
-
-const vscode = acquireVsCodeApi();
-const send = (msg: FromWebview) => vscode.postMessage(msg);
 const root = document.getElementById("root")!;
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text?: string): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
+// ---------- home: sessions ----------
 
-function button(label: string, kind: "primary" | "secondary" | "ghost", onClick: () => void, title?: string): HTMLButtonElement {
-  const styles = {
-    primary: "px-3 py-1.5 rounded bg-primary-container text-on-primary text-body-sm hover:opacity-90",
-    secondary: "px-3 py-1.5 rounded bg-surface-container-high text-on-surface text-body-sm hover:bg-hover",
-    ghost: "px-1.5 py-0.5 rounded text-label text-on-surface-variant hover:bg-hover hover:text-on-surface",
-  };
-  const b = el("button", styles[kind], label);
-  if (title) b.title = title;
-  b.addEventListener("click", (e) => {
-    e.stopPropagation();
-    onClick();
-  });
-  return b;
-}
-
-// ---------- static layout ----------
-
+const home = el("div");
 const statusBox = el("div");
 const main = el("div", "flex flex-col gap-2 p-3");
 
@@ -41,6 +18,14 @@ toolbar.append(
   button("/ Commands", "secondary", () => send({ type: "slash" }), "Run a Free Pi slash command"),
   button("More…", "secondary", () => send({ type: "menu" })),
 );
+
+const returnBox = el("div");
+
+const backendRow = el("label", "flex items-center gap-2 text-label text-on-surface-variant cursor-pointer");
+const backendToggle = el("input");
+backendToggle.type = "checkbox";
+backendToggle.addEventListener("change", () => send({ type: "setBackend", backend: backendToggle.checked ? "native" : "terminal" }));
+backendRow.append(backendToggle, el("span", "", "Native chat in this sidebar (experimental)"));
 
 const folderSelect = el("select", "w-full px-2 py-1 rounded bg-surface-container-lowest text-on-surface text-body-sm border border-outline-variant");
 folderSelect.addEventListener("change", () => send({ type: "selectFolder", path: folderSelect.value }));
@@ -60,8 +45,23 @@ footer.append(
   button("Refresh", "ghost", () => send({ type: "refresh" })),
 );
 
-main.append(toolbar, folderSelect, search, list, footer);
-root.append(statusBox, main);
+main.append(toolbar, returnBox, backendRow, folderSelect, search, list, footer);
+home.append(statusBox, main);
+
+// ---------- chat ----------
+
+const chat = new ChatView(() => show("home"));
+let current: "home" | "chat" = "home";
+
+function show(view: "home" | "chat"): void {
+  current = view;
+  home.style.display = view === "home" ? "" : "none";
+  chat.root.style.display = view === "chat" ? "" : "none";
+  if (view === "chat") chat.focusInput();
+  if (state) renderHome(state);
+}
+
+root.append(home, chat.root);
 
 // ---------- rendering ----------
 
@@ -146,11 +146,15 @@ function renderList(): void {
   list.replaceChildren(...nodes);
 }
 
-function render(next: ViewState): void {
-  state = next;
+function renderHome(next: ViewState): void {
   const card = cliCard(next.cli);
   statusBox.replaceChildren(...(card ? [card] : !next.signedIn ? [signInCard()] : []));
   main.style.display = next.cli.state === "ok" ? "" : "none";
+
+  backendToggle.checked = next.backend === "native";
+  returnBox.replaceChildren(
+    ...(next.backend === "native" && next.chatActive ? [button("Return to chat →", "secondary", () => show("chat"))] : []),
+  );
 
   folderSelect.style.display = next.folders.length > 1 ? "" : "none";
   folderSelect.replaceChildren(
@@ -165,9 +169,23 @@ function render(next: ViewState): void {
 }
 
 window.addEventListener("message", (event: MessageEvent<ToWebview>) => {
-  if (event.data?.type === "state") render(event.data.state);
+  const msg = event.data;
+  if (!msg?.type) return;
+  if (msg.type === "state") {
+    state = msg.state;
+    if (current === "chat" && msg.state.backend !== "native") show("home");
+    renderHome(msg.state);
+    return;
+  }
+  if (msg.type === "chat:show") {
+    show("chat");
+    return;
+  }
+  chat.handle(msg);
+  if (msg.type === "chat:insert" && current !== "chat") show("chat");
 });
 
 statusBox.replaceChildren(cliCard({ state: "checking" })!);
 main.style.display = "none";
+show("home");
 send({ type: "ready" });

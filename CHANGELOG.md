@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Native chat in the sidebar (experimental, `freepi-chat.backend: "native"`), running on the RPC bridge: streamed answers and thinking, tool cards (bash output, edit diffs, write previews, images), Free Pi dialogs (credit confirmations, ask_user) as buttons, credit status and ad widgets with working links, model and thinking pickers, steer while running, stop, compact, `/` command and `@` file autocomplete, pasted images, copy and "Use as commit message".
+- Sessions, mentions, Fix with Free Pi, commit message and slash commands go to the native chat when it is on.
+- Built-in commands mapped to RPC: /new, /compact, /name, /model, /thinking, /session, /copy, /export; terminal-only ones reopen the session in the terminal.
+
 ## 0.2.0
 
 - Experimental RPC bridge (`dist/bridge/`): runs free-pi-cli with pi's RPC mode instead of its terminal UI, rendering ad and other widgets to text so they still reach the client. Tested with free-pi-cli 0.6.41 only.

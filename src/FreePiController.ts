@@ -1,12 +1,13 @@
 import * as path from "path";
 import * as vscode from "vscode";
+import { ChatSession } from "./chat/ChatSession";
 import { execFileResult, ExecResult } from "./cli/exec";
 import { CliHandle, FreePiLocator } from "./cli/FreePiLocator";
 import { agentDir, isSignedIn, normalizeCwd, sessionsRoot, willPromptForTrust } from "./cli/FreePiPaths";
 import { SLASH_COMMANDS } from "./features/slashCommands";
 import { SessionSummary, sessionTitle } from "./sessions/sessionFile";
 import { SessionStore } from "./sessions/SessionStore";
-import type { CliStatus, FolderItem, ViewState } from "./shared/protocol";
+import type { Backend, CliStatus, FolderItem, ViewState } from "./shared/protocol";
 import { buildLaunchArgs, ImportSource, isValidRedeemCode, LaunchKind } from "./terminal/launchArgs";
 import { ChatTerminal, TerminalManager, TerminalSettings } from "./terminal/TerminalManager";
 
@@ -17,6 +18,7 @@ export class FreePiController implements vscode.Disposable {
   private readonly locator: FreePiLocator;
   private readonly store = new SessionStore();
   readonly terminals: TerminalManager;
+  readonly chat: ChatSession;
   private handle?: CliHandle;
   private cli: CliStatus = { state: "checking" };
   private signedIn = isSignedIn();
@@ -35,6 +37,7 @@ export class FreePiController implements vscode.Disposable {
     this.terminals = new TerminalManager(vscode.Uri.joinPath(context.extensionUri, "media", "activity.svg"), () =>
       this.terminalSettings(),
     );
+    this.chat = new ChatSession(this, context.extensionUri);
 
     const sessionWatcher = vscode.workspace.createFileSystemWatcher(
       new vscode.RelativePattern(vscode.Uri.file(sessionsRoot()), "**/*.jsonl"),
@@ -47,6 +50,10 @@ export class FreePiController implements vscode.Disposable {
 
     this.disposables.push(
       this.terminals,
+      this.chat,
+      this.chat.onDidPost((msg) => {
+        if (msg.type === "chat:info") this.changed.fire();
+      }),
       this.changed,
       sessionWatcher,
       authWatcher,
@@ -60,6 +67,10 @@ export class FreePiController implements vscode.Disposable {
       vscode.workspace.onDidChangeWorkspaceFolders(() => this.scheduleRefresh()),
       vscode.workspace.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration("freepi-chat.cliPath")) void this.checkCli();
+        if (e.affectsConfiguration("freepi-chat.backend")) {
+          if (this.backend() === "terminal") void this.chat.stop();
+          this.changed.fire();
+        }
       }),
     );
   }
@@ -94,13 +105,24 @@ export class FreePiController implements vscode.Disposable {
     return folder ? normalizeCwd(folder.uri.fsPath) : this.currentCwd();
   }
 
+  backend(): Backend {
+    return this.config().get<string>("backend", "terminal") === "native" ? "native" : "terminal";
+  }
+
+  async setBackend(backend: Backend): Promise<void> {
+    await this.config().update("backend", backend, vscode.ConfigurationTarget.Global);
+  }
+
   state(): ViewState {
     const open = new Set(this.terminals.openSessionIds());
+    if (this.chat.active && this.chat.sessionId) open.add(this.chat.sessionId);
     return {
       cli: this.cli,
       signedIn: this.signedIn,
       folders: this.folders(),
       folder: this.currentCwd(),
+      backend: this.backend(),
+      chatActive: this.chat.active,
       sessions: this.sessions.map((s) => ({
         id: s.id,
         title: sessionTitle(s),
@@ -220,6 +242,10 @@ export class FreePiController implements vscode.Disposable {
     if (!s) return;
     const name = (await vscode.window.showInputBox({ prompt: "Session name", value: s.name ?? "" }))?.trim();
     if (!name) return;
+    if (this.chat.active && this.chat.sessionId === id) {
+      await this.chat.send(`/name ${name.replace(/[\r\n]+/g, " ")}`);
+      return;
+    }
     const running = this.terminals.forSession(id);
     if (running) {
       // The running CLI owns the file; let it write the name.
@@ -234,8 +260,8 @@ export class FreePiController implements vscode.Disposable {
   async deleteSession(id: string): Promise<void> {
     const s = this.session(id);
     if (!s) return;
-    if (this.terminals.openSessionIds().includes(id)) {
-      void vscode.window.showWarningMessage("Close this session's Free Pi terminal before deleting it.");
+    if (this.terminals.openSessionIds().includes(id) || (this.chat.active && this.chat.sessionId === id)) {
+      void vscode.window.showWarningMessage("Close this session's Free Pi chat before deleting it.");
       return;
     }
     const ok = await vscode.window.showWarningMessage(
@@ -274,19 +300,59 @@ export class FreePiController implements vscode.Disposable {
     return this.terminals.launch(handle, cwd, buildLaunchArgs(launch), opts);
   }
 
+  // Native chat needs a signed-in CLI: consent and sign-in only work in a terminal.
+  private async nativeReady(): Promise<boolean> {
+    if (this.backend() !== "native") return false;
+    if (this.signedIn) return true;
+    const pick = await vscode.window.showWarningMessage("Sign in to Free Pi in the terminal once before using the native chat.", "Sign In");
+    if (pick) await this.signIn();
+    return false;
+  }
+
+  private async focusView(): Promise<void> {
+    await vscode.commands.executeCommand("freepi-chat.chatView.focus");
+  }
+
   async newChat(cwd?: string): Promise<ChatTerminal | undefined> {
+    if (await this.nativeReady()) {
+      const dir = cwd ?? this.currentCwd();
+      if (!dir) {
+        void vscode.window.showWarningMessage("Open a folder first: Free Pi works on the files of a project folder.");
+        return undefined;
+      }
+      await this.focusView();
+      await this.chat.open(dir, { kind: "new" });
+      return undefined;
+    }
     const model = this.config().get<string>("defaultModel", "").trim() || undefined;
     return this.launch({ kind: "new", model }, { cwd });
   }
 
   async continueLast(): Promise<void> {
+    if (await this.nativeReady()) {
+      await this.refreshSessions();
+      const latest = this.sessions[0];
+      if (latest) await this.resume(latest.id);
+      else await this.newChat();
+      return;
+    }
     await this.launch({ kind: "continue" });
   }
 
   async resume(id: string): Promise<void> {
     if (this.terminals.focusSession(id)) return;
     const s = this.session(id);
+    const cwd = this.currentCwd();
+    if (s && cwd && (await this.nativeReady())) {
+      await this.focusView();
+      await this.chat.open(cwd, { kind: "resume", sessionId: id, file: s.file });
+      return;
+    }
     await this.launch({ kind: "resume", sessionId: id }, { sessionId: id, title: s ? `Free Pi: ${sessionTitle(s).slice(0, 30)}` : undefined });
+  }
+
+  async resumeInTerminal(id: string, cwd: string): Promise<void> {
+    await this.launch({ kind: "resume", sessionId: id }, { cwd, sessionId: id });
   }
 
   async importSession(): Promise<void> {
@@ -333,6 +399,16 @@ export class FreePiController implements vscode.Disposable {
   // ---------- talking to a running chat ----------
 
   async sendToChat(text: string, opts: { execute: boolean; cwd?: string }): Promise<void> {
+    if (this.backend() === "native" && this.signedIn) {
+      await this.focusView();
+      const cwd = opts.cwd ?? this.currentCwd();
+      if (!this.chat.active || (cwd && this.chat.folder !== normalizeCwd(cwd))) {
+        if (!cwd || !(await this.chat.open(cwd, { kind: "new" }))) return;
+      }
+      if (opts.execute) await this.chat.send(text);
+      else this.chat.insert(text);
+      return;
+    }
     const existing = this.terminals.target(opts.cwd);
     if (existing) {
       await existing.ready;
@@ -377,7 +453,11 @@ export class FreePiController implements vscode.Disposable {
 
   async menu(): Promise<void> {
     type Item = vscode.QuickPickItem & { run?: () => unknown };
+    const native = this.backend() === "native";
     const items: Item[] = [
+      native
+        ? { label: "$(terminal) Use Terminal Chat", description: "default", run: () => this.setBackend("terminal") }
+        : { label: "$(comment-discussion) Use Native Chat", description: "experimental", run: () => this.setBackend("native") },
       { label: "$(add) New Chat", run: () => this.newChat() },
       { label: "$(history) Continue Last Session", run: () => this.continueLast() },
       { label: "$(list-unordered) Resume Session…", run: () => this.pickSession() },

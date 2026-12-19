@@ -1,19 +1,28 @@
 import { randomBytes } from "crypto";
+import * as path from "path";
 import * as vscode from "vscode";
 import type { FreePiController } from "../FreePiController";
+import { isSafeLink } from "../shared/ansi";
 import type { FromWebview, ToWebview } from "../shared/protocol";
+
+interface GitApi {
+  repositories: { rootUri: vscode.Uri; inputBox: { value: string } }[];
+}
 
 export class ChatViewProvider implements vscode.WebviewViewProvider, vscode.Disposable {
   static readonly viewId = "freepi-chat.chatView";
 
   private view?: vscode.WebviewView;
-  private readonly subscription: vscode.Disposable;
+  private readonly subscriptions: vscode.Disposable[];
 
   constructor(
     private readonly extensionUri: vscode.Uri,
     private readonly controller: FreePiController,
   ) {
-    this.subscription = controller.onDidChange(() => this.pushState());
+    this.subscriptions = [
+      controller.onDidChange(() => this.pushState()),
+      controller.chat.onDidPost((msg) => this.post(msg)),
+    ];
   }
 
   resolveWebviewView(view: vscode.WebviewView): void {
@@ -36,10 +45,12 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, vscode.Disp
 
   private async onMessage(msg: FromWebview): Promise<void> {
     const c = this.controller;
+    const chat = c.chat;
     try {
       switch (msg.type) {
         case "ready":
           this.pushState();
+          await chat.replay();
           await c.refreshSessions();
           break;
         case "recheckCli":
@@ -81,11 +92,90 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, vscode.Disp
         case "refresh":
           await c.refreshSessions();
           break;
+        case "setBackend":
+          await c.setBackend(msg.backend);
+          break;
+        case "chat:send":
+          await chat.send(msg.text, msg.images);
+          break;
+        case "chat:abort":
+          await chat.abort();
+          break;
+        case "chat:setModel":
+          await chat.setModel(msg.provider, msg.id);
+          break;
+        case "chat:setThinking":
+          await chat.setThinking(msg.level);
+          break;
+        case "chat:dialogResponse":
+          chat.respondDialog(msg.id, msg.response);
+          break;
+        case "chat:openTerminal":
+          await chat.openInTerminal();
+          break;
+        case "chat:compact":
+          await chat.compact();
+          break;
+        case "chat:openLink":
+          if (isSafeLink(msg.url)) await vscode.env.openExternal(vscode.Uri.parse(msg.url));
+          break;
+        case "chat:openFile":
+          await this.openFile(msg.path, msg.line);
+          break;
+        case "chat:copy":
+          await vscode.env.clipboard.writeText(msg.text);
+          break;
+        case "chat:toCommit":
+          await this.toCommitBox(msg.text);
+          break;
+        case "chat:searchFiles":
+          this.post({ type: "chat:files", requestId: msg.requestId, files: await this.searchFiles(msg.query) });
+          break;
       }
     } catch (err) {
       c.log.error(`webview ${msg.type}: ${(err as Error).stack ?? err}`);
       void vscode.window.showErrorMessage(`Free Pi: ${(err as Error).message}`);
     }
+  }
+
+  private async openFile(file: string, line?: number): Promise<void> {
+    const uri = vscode.Uri.file(this.controller.chat.resolvePath(file));
+    const editor = await vscode.window.showTextDocument(uri, { preview: true });
+    if (line && line > 0) {
+      const pos = new vscode.Position(line - 1, 0);
+      editor.selection = new vscode.Selection(pos, pos);
+      editor.revealRange(new vscode.Range(pos, pos), vscode.TextEditorRevealType.InCenter);
+    }
+  }
+
+  private async toCommitBox(text: string): Promise<void> {
+    const git = vscode.extensions.getExtension<{ getAPI(v: 1): GitApi }>("vscode.git");
+    const api = git && (git.isActive ? git.exports : await git.activate()).getAPI(1);
+    const folder = this.controller.chat.folder ?? this.controller.currentCwd();
+    const repo =
+      api?.repositories.find((r) => folder && path.relative(r.rootUri.fsPath, folder).split(path.sep)[0] !== "..") ??
+      api?.repositories[0];
+    const message = text.replace(/^```[\w-]*\n?|\n?```$/g, "").trim();
+    if (!repo) {
+      await vscode.env.clipboard.writeText(message);
+      void vscode.window.showInformationMessage("No git repository found; the message is on your clipboard.");
+      return;
+    }
+    repo.inputBox.value = message;
+    await vscode.commands.executeCommand("workbench.view.scm");
+  }
+
+  private async searchFiles(query: string): Promise<string[]> {
+    const cwd = this.controller.chat.folder ?? this.controller.currentCwd();
+    if (!cwd) return [];
+    const q = query.replace(/[*?{}[\]!\\]/g, "").trim();
+    const base = vscode.Uri.file(cwd);
+    const uris = await vscode.workspace.findFiles(
+      new vscode.RelativePattern(base, q ? `**/*${q}*` : "**/*"),
+      "**/{node_modules,.git,dist,out,vendor}/**",
+      30,
+    );
+    return uris.map((u) => path.relative(cwd, u.fsPath).replace(/\\/g, "/")).sort((a, b) => a.length - b.length);
   }
 
   private post(msg: ToWebview): void {
@@ -115,6 +205,6 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, vscode.Disp
   }
 
   dispose(): void {
-    this.subscription.dispose();
+    this.subscriptions.forEach((s) => s.dispose());
   }
 }
