@@ -1,6 +1,6 @@
-# Free Pi Chat (Unofficial)
+# Free Pi AI Chat for VS Code (Unofficial)
 
-An unofficial VS Code companion for [Free Pi](https://freepi.ai) (`free-pi-cli`), the free AI coding agent built on pi. Works in VS Code, VSCodium, Cursor, Windsurf and other compatible editors.
+**Free Pi AI chat inside VS Code**: use [Free Pi](https://freepi.ai) (`free-pi-cli`), the free AI coding agent, from a sidebar chat or an editor terminal tab. Free models such as DeepSeek, Qwen, Kimi and GLM, with no API key to manage. Works in VS Code, VSCodium, Cursor, Windsurf and other compatible editors.
 
 This extension is not made by or affiliated with Free Pi. It runs the `free-pi-cli` you install yourself, inside an editor terminal, so every Free Pi feature works exactly as in your terminal, and Free Pi's terms, sign-in, ads and daily allowance apply unchanged.
 
