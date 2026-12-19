@@ -1,0 +1,58 @@
+export interface SlashCommand {
+  name: string;
+  description: string;
+  args?: string;
+  source: "freepi" | "pi";
+}
+
+export const SLASH_COMMANDS: SlashCommand[] = [
+  { source: "freepi", name: "usage", description: "Show credits left today, refill time, and purchased credit." },
+  { source: "freepi", name: "buy-credits", description: "Buy more usage; opens the buy page." },
+  { source: "freepi", name: "redeem", args: "FREEPI-XXXX-XXXX", description: "Redeem a credit code from an email." },
+  { source: "freepi", name: "gift", args: "<amount> | list", description: "Owner: make a single-use credit code to give away." },
+  { source: "freepi", name: "invite", description: "Get your invite code and link; you and a friend both get bonus credits." },
+  { source: "freepi", name: "referrals", description: "See friends who signed up with your code and your active bonuses." },
+  { source: "freepi", name: "dashboard", description: "Open your Freepi dashboard (usage, credits, privacy) in the browser." },
+  { source: "freepi", name: "todos", description: "Show all todos on the current branch." },
+  { source: "freepi", name: "rename", args: "<name>", description: "Name this session." },
+  { source: "freepi", name: "copy-code", args: "[N]", description: "Copy the latest code block (N counts back from the newest)." },
+  { source: "freepi", name: "tools", args: "[compact|full|hidden]", description: "How tool calls are shown." },
+  { source: "freepi", name: "drive", args: "[ls|backup <file>|import <file>|help]", description: "Your free encrypted Agent Drive." },
+  { source: "freepi", name: "connect", description: "Use your own API key. No ads on turns that run only on it." },
+  { source: "freepi", name: "disconnect", description: "Remove an API key added with /connect." },
+  { source: "freepi", name: "hive", args: "[take|kick <handle>|end]", description: "Share this session in a web room." },
+  { source: "freepi", name: "remote", args: "[off|unlink]", description: "Attach this session to Telegram." },
+  { source: "freepi", name: "reverse-engineer-anything", description: "Load reverse-engineering tools for this session." },
+  { source: "freepi", name: "close-other-session", description: "Clear your other running Freepi session if one is stuck." },
+  { source: "freepi", name: "feedback", args: "<text>", description: "Send feedback to the Freepi team." },
+  { source: "freepi", name: "whats-new", description: "Show what's new in recent Freepi releases." },
+  { source: "freepi", name: "update", description: "Update free-pi-cli to the latest version." },
+  { source: "freepi", name: "tos", description: "Open the Freepi Terms of Service." },
+  { source: "freepi", name: "privacy-policy", description: "Open the Freepi Privacy Policy." },
+  { source: "freepi", name: "help", description: "List every Freepi command." },
+  { source: "freepi", name: "exit", description: "Quit Freepi." },
+
+  { source: "pi", name: "model", args: "[provider/model]", description: "Select a model." },
+  { source: "pi", name: "thinking", args: "[level]", description: "Set the thinking level." },
+  { source: "pi", name: "scoped-models", description: "Configure the models used by interactive cycling." },
+  { source: "pi", name: "settings", description: "Open settings." },
+  { source: "pi", name: "new", description: "Start a new session." },
+  { source: "pi", name: "resume", description: "Switch to another saved session." },
+  { source: "pi", name: "name", args: "[name]", description: "Set or show the session display name." },
+  { source: "pi", name: "session", description: "Show current session information and statistics." },
+  { source: "pi", name: "tree", description: "Navigate the session tree." },
+  { source: "pi", name: "fork", description: "Create a new session from an earlier user message." },
+  { source: "pi", name: "clone", description: "Duplicate the current session at its current position." },
+  { source: "pi", name: "compact", args: "[instructions]", description: "Compact the current context." },
+  { source: "pi", name: "import", args: "[claude|codex|opencode|<path>]", description: "Import and resume a session." },
+  { source: "pi", name: "copy", description: "Copy the last assistant message." },
+  { source: "pi", name: "export", args: "[path]", description: "Export the session as HTML or JSONL." },
+  { source: "pi", name: "share", description: "Upload the session and return a viewer link." },
+  { source: "pi", name: "bug", args: "[description]", description: "Prepare a private bug report." },
+  { source: "pi", name: "login", description: "Sign in." },
+  { source: "pi", name: "logout", description: "Sign out." },
+  { source: "pi", name: "trust", description: "Save a project trust decision." },
+  { source: "pi", name: "reload", description: "Reload keybindings, extensions, skills, templates, themes, and context files." },
+  { source: "pi", name: "hotkeys", description: "Show active keyboard shortcuts." },
+  { source: "pi", name: "changelog", description: "Show changelog entries." },
+];

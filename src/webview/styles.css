@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ===== Theme tokens =====
+   Everything follows the active VS Code theme (light, dark, high contrast).
+   Fallbacks keep the webview usable outside VS Code. */
+:root {
+  --bg: var(--vscode-sideBar-background, var(--vscode-editor-background, #181818));
+  --fg: var(--vscode-foreground, #cccccc);
+  --muted: var(--vscode-descriptionForeground, #9d9d9d);
+  --accent: var(--vscode-textLink-foreground, #4daafc);
+  --line: color-mix(in srgb, var(--fg) 13%, transparent);
+
+  --surface-dim: var(--bg);
+  --surface-bright: color-mix(in srgb, var(--fg) 16%, var(--bg));
+  --surface-container-lowest: var(--vscode-input-background, color-mix(in srgb, var(--fg) 4%, var(--bg)));
+  --surface-container-low: color-mix(in srgb, var(--fg) 3%, var(--bg));
+  --surface-container: color-mix(in srgb, var(--fg) 6%, var(--bg));
+  --surface-container-high: color-mix(in srgb, var(--fg) 8%, var(--bg));
+  --surface-container-highest: color-mix(in srgb, var(--fg) 11%, var(--bg));
+  --surface-variant: var(--surface-container-high);
+  --surface: var(--surface-container);
+  --surface-low: var(--surface-container-low);
+  --surface-lowest: var(--surface-container-lowest);
+  --surface-high: var(--surface-container-high);
+  --surface-highest: var(--surface-container-highest);
+  --hover: var(--vscode-toolbar-hoverBackground, color-mix(in srgb, var(--fg) 8%, transparent));
+
+  --text: var(--fg);
+  --text-variant: var(--muted);
+  --on-surface: var(--fg);
+  --on-surface-variant: var(--muted);
+
+  --primary: var(--accent);
+  --primary-fixed-dim: var(--accent);
+  --primary-container: var(--vscode-button-background, #0078d4);
+  --on-primary: var(--vscode-button-foreground, #ffffff);
+  --secondary: var(--vscode-charts-purple, #b180d7);
+  --secondary-container: var(--surface-container-highest);
+  --on-secondary: var(--fg);
+  --tertiary: var(--vscode-charts-orange, #d18616);
+  --tertiary-container: var(--vscode-charts-orange, #d18616);
+
+  --outline: var(--muted);
+  --outline-variant: var(--vscode-widget-border, var(--line));
+  --error: var(--vscode-errorForeground, #f14c4c);
+  --error-container: var(--vscode-inputValidation-errorBackground, #5a1d1d);
+  --diff-add: var(--vscode-gitDecoration-addedResourceForeground, #2ea043);
+  --diff-del: var(--vscode-gitDecoration-deletedResourceForeground, #f85149);
+
+  --radius-sm: 3px;
+  --radius-default: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 14px;
+  --radius-full: 9999px;
+  --font-ui: var(--vscode-font-family, system-ui, -apple-system, "Segoe UI", sans-serif);
+  --font-code: var(--vscode-editor-font-family, ui-monospace, Consolas, monospace);
+  --font-label: 500 11px/16px var(--font-ui);
+  --font-label-md: 600 12px/16px var(--font-ui);
+  --font-body: 400 13px/20px var(--font-ui);
+  --font-body-md: 400 13px/20px var(--font-ui);
+  --font-body-sm: 400 12px/18px var(--font-ui);
+  --font-headline: 600 14px/22px var(--font-ui);
+}
+

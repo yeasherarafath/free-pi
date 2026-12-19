@@ -1,0 +1,308 @@
+{
+  "name": "free-pi-chat",
+  "displayName": "Free Pi Chat (Unofficial)",
+  "description": "Unofficial VS Code companion for the Free Pi (free-pi-cli) AI coding agent",
+  "version": "0.1.0",
+  "preview": true,
+  "publisher": "YasirArafat",
+  "author": {
+    "name": "Yasir Arafat",
+    "url": "https://github.com/yeasherarafath"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yeasherarafath/free-pi"
+  },
+  "bugs": {
+    "url": "https://github.com/yeasherarafath/free-pi/issues"
+  },
+  "homepage": "https://github.com/yeasherarafath/free-pi",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Programming Languages",
+    "Machine Learning"
+  ],
+  "keywords": [
+    "free pi",
+    "freepi",
+    "free-pi-cli",
+    "pi",
+    "coding agent",
+    "ai chat",
+    "ai assistant",
+    "llm",
+    "vscodium",
+    "cursor",
+    "windsurf"
+  ],
+  "galleryBanner": {
+    "color": "#131313",
+    "theme": "dark"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace",
+    "ui"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "Free Pi Chat",
+      "properties": {
+        "freepi-chat.cliPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the free-pi-cli executable (or its dist/index.js). Leave empty to auto-detect."
+        },
+        "freepi-chat.terminalLocation": {
+          "type": "string",
+          "enum": [
+            "editor",
+            "panel"
+          ],
+          "enumDescriptions": [
+            "Open Free Pi in an editor tab beside your code.",
+            "Open Free Pi in the terminal panel."
+          ],
+          "default": "editor",
+          "description": "Where Free Pi chat terminals open."
+        },
+        "freepi-chat.defaultModel": {
+          "type": "string",
+          "default": "",
+          "description": "Model id passed as --model when starting a new chat (an id from /model). Free Pi also keeps it as your default. Empty = no --model flag."
+        },
+        "freepi-chat.deviceLogin": {
+          "type": "boolean",
+          "default": false,
+          "description": "Sign in with a GitHub device code instead of the browser page. Always on in remote windows (SSH, WSL, containers)."
+        },
+        "freepi-chat.startupDelayMs": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 0,
+          "description": "How long to wait after starting Free Pi before sending a file mention or prompt into it."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "freepi-chat",
+          "title": "Free Pi",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "freepi-chat": [
+        {
+          "type": "webview",
+          "id": "freepi-chat.chatView",
+          "name": "Chat"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "freepi-chat.focus",
+        "title": "Focus Sidebar",
+        "category": "Free Pi"
+      },
+      {
+        "command": "freepi-chat.menu",
+        "title": "Show Menu",
+        "category": "Free Pi",
+        "icon": "$(ellipsis)"
+      },
+      {
+        "command": "freepi-chat.newChat",
+        "title": "New Chat",
+        "category": "Free Pi",
+        "icon": "$(add)"
+      },
+      {
+        "command": "freepi-chat.continueLast",
+        "title": "Continue Last Session",
+        "category": "Free Pi",
+        "icon": "$(history)"
+      },
+      {
+        "command": "freepi-chat.resumeSession",
+        "title": "Resume Session…",
+        "category": "Free Pi",
+        "icon": "$(list-unordered)"
+      },
+      {
+        "command": "freepi-chat.refreshSessions",
+        "title": "Refresh Sessions",
+        "category": "Free Pi",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "freepi-chat.slashCommand",
+        "title": "Run Slash Command…",
+        "category": "Free Pi",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "freepi-chat.addToChat",
+        "title": "Add File to Chat",
+        "category": "Free Pi"
+      },
+      {
+        "command": "freepi-chat.addSelectionToChat",
+        "title": "Add Selection to Chat",
+        "category": "Free Pi"
+      },
+      {
+        "command": "freepi-chat.fixDiagnostic",
+        "title": "Fix with Free Pi",
+        "category": "Free Pi"
+      },
+      {
+        "command": "freepi-chat.importSession",
+        "title": "Import Claude Code / Codex / OpenCode Session…",
+        "category": "Free Pi"
+      },
+      {
+        "command": "freepi-chat.manageMcp",
+        "title": "Manage MCP Servers…",
+        "category": "Free Pi"
+      },
+      {
+        "command": "freepi-chat.redeem",
+        "title": "Redeem Credit Code…",
+        "category": "Free Pi"
+      },
+      {
+        "command": "freepi-chat.signIn",
+        "title": "Sign In",
+        "category": "Free Pi"
+      },
+      {
+        "command": "freepi-chat.signOut",
+        "title": "Sign Out…",
+        "category": "Free Pi"
+      },
+      {
+        "command": "freepi-chat.generateCommitMessage",
+        "title": "Generate Commit Message",
+        "category": "Free Pi",
+        "icon": "media/activity.svg"
+      },
+      {
+        "command": "freepi-chat.checkCli",
+        "title": "Check CLI Installation",
+        "category": "Free Pi"
+      },
+      {
+        "command": "freepi-chat.showLog",
+        "title": "Show Log",
+        "category": "Free Pi"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "freepi-chat.fixDiagnostic",
+          "when": "false"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "freepi-chat.newChat",
+          "when": "view == freepi-chat.chatView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "freepi-chat.slashCommand",
+          "when": "view == freepi-chat.chatView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "freepi-chat.refreshSessions",
+          "when": "view == freepi-chat.chatView",
+          "group": "navigation@3"
+        },
+        {
+          "command": "freepi-chat.menu",
+          "when": "view == freepi-chat.chatView",
+          "group": "navigation@4"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "freepi-chat.generateCommitMessage",
+          "when": "scmProvider == git",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "freepi-chat.addToChat",
+          "when": "!explorerResourceIsFolder",
+          "group": "freepi@1"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "freepi-chat.addToChat",
+          "when": "resourceScheme == file",
+          "group": "freepi@1"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "freepi-chat.addSelectionToChat",
+          "when": "editorHasSelection && resourceScheme == file",
+          "group": "freepi@1"
+        },
+        {
+          "command": "freepi-chat.addToChat",
+          "when": "resourceScheme == file",
+          "group": "freepi@2"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "freepi-chat.addSelectionToChat",
+        "key": "ctrl+alt+k",
+        "mac": "cmd+alt+k",
+        "when": "editorTextFocus && editorHasSelection"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.js",
+    "watch": "node esbuild.js --watch",
+    "package": "vsce package",
+    "lint": "tsc --noEmit && tsc --noEmit -p tsconfig.webview.json",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/tests/*.test.js",
+    "test:clean": "node -e \"require('fs').rmSync('dist-test',{recursive:true,force:true})\"",
+    "release": "node release.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^4.1.0",
+    "autoprefixer": "^10.5.0",
+    "esbuild": "^0.28.1",
+    "postcss": "^8.5.15",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.3.0"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "^11.0.5"
+    }
+  }
+}

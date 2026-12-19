@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "node16",
+    "moduleResolution": "node16",
+    "target": "ES2022",
+    "outDir": "dist-test",
+    "rootDir": ".",
+    "types": ["node"],
+    "noImplicitAny": false,
+    "skipLibCheck": true
+  },
+  "include": ["src/cli/FreePiVersion.ts", "src/cli/FreePiPaths.ts", "src/sessions/sessionFile.ts", "src/terminal/launchArgs.ts", "src/shared/grouping.ts", "src/features/slashCommands.ts", "tests/*.test.ts"],
+  "exclude": ["src/webview"]
+}

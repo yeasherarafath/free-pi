@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-test/
+*.vsix
+release/
+*.map
+.DS_Store
+Thumbs.db
+design/
+media/icon.jpg
+logs/
+# Windows reserved device name (created by opencode CLI in MSYS2)
+nul
